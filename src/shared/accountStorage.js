@@ -22,6 +22,8 @@ window.IGRadarAccountStorage = (function() {
         SK.UNFOLLOW_HISTORY,
         SK.WATCH_LIST,
         SK.RUN_CHECKPOINT,
+        SK.SCAN_CHECKPOINT,
+        SK.SCAN_SNAPSHOT,
         SK.RUN_ACTIVITY,
         SK.API_DIAGNOSTIC
     ]);
@@ -49,10 +51,10 @@ window.IGRadarAccountStorage = (function() {
         return Object.keys(keys || {});
     }
 
-    async function get(keys) {
+    async function get(keys, userId = currentUserId) {
         const logicalKeys = normalizeKeys(keys);
         const pairs = logicalKeys
-            .map(key => [key, physicalKey(key)])
+            .map(key => [key, physicalKey(key, userId)])
             .filter(([, key]) => key != null);
         const stored = await chrome.storage.local.get(pairs.map(([, key]) => key));
         const result = {};
@@ -62,19 +64,19 @@ window.IGRadarAccountStorage = (function() {
         return result;
     }
 
-    async function set(values) {
+    async function set(values, userId = currentUserId) {
         const stored = {};
         for (const [logical, value] of Object.entries(values)) {
-            const physical = physicalKey(logical);
+            const physical = physicalKey(logical, userId);
             if (!physical) throw new Error(`Storage scope required for ${logical}`);
             stored[physical] = value;
         }
         await chrome.storage.local.set(stored);
     }
 
-    async function remove(keys) {
+    async function remove(keys, userId = currentUserId) {
         const physicalKeys = normalizeKeys(keys)
-            .map(key => physicalKey(key))
+            .map(key => physicalKey(key, userId))
             .filter(Boolean);
         if (physicalKeys.length) await chrome.storage.local.remove(physicalKeys);
     }

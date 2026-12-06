@@ -25,13 +25,14 @@ The following may be stored in `chrome.storage.local`:
 - unfollow counters, timestamps, statistics, history, and undo queue;
 - watched usernames, account IDs, following snapshots, and detected changes;
 - Premium status, license key, and purchase email;
-- temporary rate-limit, automation-lock, scan cursor, follower ID, and pending-queue state.
+- temporary rate-limit, automation-lock, scan cursor, follower ID, and pending-queue state;
+- usernames and display names in the last completed non-follower scan, along with its completion time;
 - the latest processed-user activity shown in the popup;
 - the latest API diagnostic code, endpoint category, reason, HTTP status, and timestamp.
 
 API diagnostics do not store Instagram response bodies, usernames, cookies, or request credentials.
 
-The statistics reset button clears statistics and history only. Other data can be removed through the relevant controls or by uninstalling the extension/clearing its storage.
+The statistics reset button clears the total and last-run display, daily statistics, unfollow history, and processed-user activity. It does not reset the current 24-hour action quota, filters, watch list, license, or other settings. Other data can be removed through the relevant controls or by uninstalling the extension/clearing its storage.
 
 Instagram-dependent data is stored in separate namespaces for each Instagram account ID used in the browser. Extension-wide preferences and Premium license state remain shared.
 

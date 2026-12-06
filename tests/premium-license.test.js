@@ -21,6 +21,7 @@ function loadLicenseService({ initial = {}, fetchImpl, now = 1000000 }) {
             STORAGE_KEYS: SK,
             GUMROAD: {
                 PRODUCT_PERMALINK: 'product',
+                PRODUCT_ID: 'test-product-id==',
                 VERIFY_URL: 'https://api.gumroad.test/verify',
                 REVALIDATE_INTERVAL: 12 * 60 * 60 * 1000,
                 OFFLINE_GRACE_PERIOD: 72 * 60 * 60 * 1000
@@ -51,6 +52,34 @@ function loadLicenseService({ initial = {}, fetchImpl, now = 1000000 }) {
 
 function response(json, status = 200) {
     return { status, json: async () => json };
+}
+
+for (const operation of ['activate', 'revalidate']) {
+    test(`${operation} verifies licenses using product_id rather than the checkout permalink`, async () => {
+        let requests = 0;
+        const { service } = loadLicenseService({
+            initial: { [SK.LICENSE_KEY]: 'valid-key' },
+            fetchImpl: async (url, options) => {
+                requests++;
+                assert.equal(url, 'https://api.gumroad.test/verify');
+                assert.equal(options.method, 'POST');
+                assert.equal(options.headers['Content-Type'], 'application/x-www-form-urlencoded');
+                const body = new URLSearchParams(options.body.toString());
+                assert.equal(body.get('product_id'), 'test-product-id==');
+                assert.equal(body.has('product_permalink'), false);
+                assert.equal(body.get('license_key'), 'valid-key');
+                assert.equal(body.get('increment_uses_count'), 'false');
+                return response({ success: true, purchase: { email: 'buyer@example.com' } });
+            }
+        });
+
+        const result = operation === 'activate'
+            ? await service.activate(' valid-key ')
+            : await service.revalidate({ force: true });
+
+        assert.equal(requests, 1);
+        assert.equal(result.isPremium, true);
+    });
 }
 
 test('refunds, disputes, chargebacks, and ended subscriptions revoke Premium', () => {

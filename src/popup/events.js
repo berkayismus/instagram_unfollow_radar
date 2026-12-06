@@ -10,6 +10,7 @@ const IGRadarEvents = (function() {
     'use strict';
 
     let _currentTab = null;
+    let whitelistWrites = Promise.resolve();
 
     /** @param {chrome.tabs.Tab} tab */
     function setCurrentTab(tab) { _currentTab = tab; }
@@ -65,22 +66,50 @@ const IGRadarEvents = (function() {
 
     // ─── MAIN CONTROLS ────────────────────────────────────────────────────────
 
-    async function handleStart() {
+    async function handleStart(scanOnly = false) {
         if (!_currentTab) return;
+        if (!scanOnly) {
+            try {
+                await whitelistWrites;
+            } catch (_) {
+                IGRadarUI.updateStatus('error', I18n.t('scan.whitelistSaveFailed'));
+                return;
+            }
+        }
+        IGRadarUI.setRunning(true, scanOnly);
         try {
-            const result = await sendToContent({ action: Constants.ACTIONS.START });
+            if (scanOnly && !IGRadarAccountStorage.getScope()) {
+                const status = await sendToContent({ action: Constants.ACTIONS.GET_STATUS });
+                if (!status?.success || !status.userId) {
+                    IGRadarUI.setRunning(false);
+                    const key = status?.success ? 'status.authRequired' : 'scan.connectionUnavailable';
+                    IGRadarUI.updateStatus('error', `⚠️ ${I18n.t(key)}`);
+                    return;
+                }
+                IGRadarAccountStorage.setScope(status.userId);
+                await IGRadarUI.loadScanResults();
+            }
+            const result = await sendToContent({
+                action: Constants.ACTIONS.START, scanOnly, confirmedUnfollow: !scanOnly
+            });
             if (!result || !result.success) {
-                const key = result && result.error === 'run_already_active'
-                    ? 'messages.runAlreadyActive'
-                    : 'messages.startFailed';
+                IGRadarUI.setRunning(false);
+                if (result?.error === 'rate_limit') {
+                    IGRadarUI.handleRateLimitMessage(result.rateLimit);
+                    return;
+                }
+                const key = {
+                    run_already_active: 'messages.runAlreadyActive',
+                    not_logged_in: 'status.authRequired'
+                }[result?.error] || 'messages.startFailed';
                 IGRadarUI.updateStatus('error', `❌ ${I18n.t(key)}`);
                 return;
             }
-            IGRadarUI.setRunning(true);
-            if (result.resumed) await IGRadarUI.loadProcessedUsers();
-            else IGRadarUI.clearUserList();
-            IGRadarUI.updateStatus('active', `🔄 ${I18n.t('status.processing')}...`);
+            if (!scanOnly) {
+                await IGRadarUI.loadProcessedUsers();
+            }
         } catch (err) {
+            IGRadarUI.setRunning(false);
             console.error('[IGRadar] Failed to start:', err);
             if (confirm(I18n.t('messages.confirmReload'))) {
                 await chrome.tabs.reload(_currentTab.id);
@@ -88,6 +117,19 @@ const IGRadarEvents = (function() {
             } else {
                 IGRadarUI.updateStatus('error', `❌ ${I18n.t('messages.startFailed')}`);
             }
+        }
+    }
+
+    async function handleScanAction() {
+        if (_currentTab?.url?.startsWith('https://www.instagram.com/')) {
+            await handleStart(true);
+            return;
+        }
+        try {
+            await chrome.tabs.create({ url: 'https://www.instagram.com/' });
+        } catch (err) {
+            console.error('[IGRadar] Could not open Instagram:', err);
+            IGRadarUI.updateStatus('error', I18n.t('scan.openInstagramHint'));
         }
     }
 
@@ -115,7 +157,7 @@ const IGRadarEvents = (function() {
         IGRadarUI.el.lastRun.textContent             = '-';
         IGRadarUI.clearUserList();
         await IGRadarUI.loadStats();
-        IGRadarUI.updateStatus('ready', `✓ ${I18n.t('status.reset')}`);
+        IGRadarUI.el.historyStatus.textContent = I18n.t('status.reset');
     }
 
     async function handleUndo() {
@@ -123,7 +165,7 @@ const IGRadarEvents = (function() {
         try {
             const res = await sendToContent({ action: Constants.ACTIONS.UNDO_LAST });
             if (res.success) {
-                IGRadarUI.updateStatus('ready', `↶ ${I18n.t('messages.undone')}: @${res.username}`);
+                IGRadarUI.el.historyStatus.textContent = `${I18n.t('messages.undone')} @${res.username}`;
                 await IGRadarUI.loadUndoQueue();
             } else {
                 alert(res.message || I18n.t('messages.noUndoAction'));
@@ -131,16 +173,6 @@ const IGRadarEvents = (function() {
         } catch (err) {
             console.error('[IGRadar] Failed to undo:', err);
         }
-    }
-
-    async function handleDryRunToggle(e) {
-        const enabled = e.target.checked;
-        await IGRadarAccountStorage.set({ [Constants.STORAGE_KEYS.DRY_RUN_MODE]: enabled });
-        try { await sendToContent({ action: Constants.ACTIONS.TOGGLE_DRY_RUN, enabled }); } catch (_) {}
-        IGRadarUI.updateStatus(
-            'ready',
-            enabled ? `🧪 ${I18n.t('messages.dryRunActive')}` : `✓ ${I18n.t('messages.normalMode')}`
-        );
     }
 
     // ─── KEYWORD HANDLERS ─────────────────────────────────────────────────────
@@ -155,6 +187,7 @@ const IGRadarEvents = (function() {
             await IGRadarAccountStorage.set({ [Constants.STORAGE_KEYS.KEYWORDS]: keywords });
             try { await sendToContent({ action: Constants.ACTIONS.UPDATE_KEYWORDS, keywords }); } catch (_) {}
             IGRadarUI.renderKeywordList(keywords);
+        await IGRadarUI.loadScanResults();
         }
         IGRadarUI.el.keywordInput.value = '';
     }
@@ -165,31 +198,56 @@ const IGRadarEvents = (function() {
         await IGRadarAccountStorage.set({ [Constants.STORAGE_KEYS.KEYWORDS]: filtered });
         try { await sendToContent({ action: Constants.ACTIONS.UPDATE_KEYWORDS, keywords: filtered }); } catch (_) {}
         IGRadarUI.renderKeywordList(filtered);
+        await IGRadarUI.loadScanResults();
     }
 
     // ─── WHITELIST HANDLERS ───────────────────────────────────────────────────
 
-    async function handleAddWhitelist() {
-        const username = IGRadarUI.el.whitelistInput.value.trim().replace('@', '').toLowerCase();
-        if (!username) return;
-        const data      = await IGRadarAccountStorage.get([Constants.STORAGE_KEYS.WHITELIST]);
-        const whitelist = data[Constants.STORAGE_KEYS.WHITELIST] || {};
-        if (!whitelist[username]) {
-            whitelist[username] = { addedDate: Date.now() };
-            await IGRadarAccountStorage.set({ [Constants.STORAGE_KEYS.WHITELIST]: whitelist });
-            try { await sendToContent({ action: Constants.ACTIONS.UPDATE_WHITELIST, whitelist }); } catch (_) {}
-            IGRadarUI.renderWhitelistList(whitelist);
-        }
-        IGRadarUI.el.whitelistInput.value = '';
+    function updateWhitelist(username, add) {
+        const key = Constants.STORAGE_KEYS.WHITELIST;
+        const account = IGRadarAccountStorage.getScope();
+        whitelistWrites = whitelistWrites.catch(() => {}).then(async () => {
+            const data = await IGRadarAccountStorage.get(key, account);
+            const previous = data[key] || {};
+            if (add && Object.hasOwn(previous, username)) return previous;
+            const whitelist = add
+                ? { ...previous, [username]: { addedDate: Date.now() } }
+                : { ...previous };
+            if (!add) delete whitelist[username];
+            await IGRadarAccountStorage.set({ [key]: whitelist }, account);
+            return whitelist;
+        });
+        return whitelistWrites;
     }
 
-    async function handleRemoveWhitelist(username) {
-        const data      = await IGRadarAccountStorage.get([Constants.STORAGE_KEYS.WHITELIST]);
-        const whitelist = data[Constants.STORAGE_KEYS.WHITELIST] || {};
-        delete whitelist[username];
-        await IGRadarAccountStorage.set({ [Constants.STORAGE_KEYS.WHITELIST]: whitelist });
-        try { await sendToContent({ action: Constants.ACTIONS.UPDATE_WHITELIST, whitelist }); } catch (_) {}
+    async function refreshWhitelist(whitelist, focusUsername) {
         IGRadarUI.renderWhitelistList(whitelist);
+        await IGRadarUI.loadScanResults({ focusUsername });
+    }
+
+    async function handleAddWhitelist() {
+        const input = IGRadarUI.el.whitelistInput;
+        if (await handleAddToWhitelistFromList(input.value)) input.value = '';
+    }
+
+    async function handleRemoveWhitelist(username, button) {
+        if (!IGRadarUI.canRemoveWhitelist() || button.dataset.saving === 'true') return;
+        const focusedScanButton = document.activeElement === button &&
+            button.classList.contains('scan-whitelist');
+        button.dataset.saving = 'true';
+        IGRadarUI.updateWhitelistRemoveButton(button);
+        try {
+            const whitelist = await updateWhitelist(username.toLowerCase(), false);
+            const restoreFocus = focusedScanButton &&
+                (document.activeElement === button || document.activeElement === document.body);
+            await refreshWhitelist(whitelist, restoreFocus ? username : undefined);
+        } catch (err) {
+            console.error('[IGRadar] Could not remove whitelist entry:', err);
+            IGRadarUI.updateStatus('error', I18n.t('scan.whitelistSaveFailed'));
+        } finally {
+            delete button.dataset.saving;
+            IGRadarUI.updateWhitelistRemoveButton(button);
+        }
     }
 
     // ─── LICENSE / PREMIUM ────────────────────────────────────────────────────
@@ -271,6 +329,8 @@ const IGRadarEvents = (function() {
     async function handleLanguageChange(e) {
         const locale = e.target.value;
         await I18n.setLocale(locale);
+        IGRadarUI.renderRateLimitAlert();
+        await IGRadarUI.loadScanResults();
         const watchTab = document.getElementById('watch-tab');
         if (watchTab && watchTab.classList.contains('active')) await IGRadarUI.loadWatchList();
     }
@@ -489,22 +549,27 @@ const IGRadarEvents = (function() {
     }
 
     /**
-     * Adds a user to the whitelist directly from the processed-user list.
+     * Adds a username to the account's whitelist and refreshes its local results.
      * @param {string}      username
      * @param {HTMLElement} btnElement - the whitelist button to mark as added
      */
     async function handleAddToWhitelistFromList(username, btnElement) {
-        const cleanName = username.replace('@', '').toLowerCase();
-        const data      = await IGRadarAccountStorage.get([Constants.STORAGE_KEYS.WHITELIST]);
-        const whitelist = data[Constants.STORAGE_KEYS.WHITELIST] || {};
-        whitelist[cleanName] = { addedDate: Date.now() };
-        await IGRadarAccountStorage.set({ [Constants.STORAGE_KEYS.WHITELIST]: whitelist });
-        try { await sendToContent({ action: Constants.ACTIONS.UPDATE_WHITELIST, whitelist }); } catch (_) {}
-        IGRadarUI.renderWhitelistList(whitelist);
-        btnElement.textContent = '✓';
-        btnElement.disabled    = true;
-        btnElement.classList.add('added');
-        IGRadarUI.updateStatus('ready', `⭐ ${I18n.t('messages.addedToWhitelist')}: @${cleanName}`);
+        const cleanName = username.trim().replace(/^@/, '').toLowerCase();
+        if (!cleanName) return false;
+        if (btnElement) btnElement.disabled = true;
+        try {
+            await refreshWhitelist(await updateWhitelist(cleanName, true));
+            if (btnElement?.isConnected) {
+                btnElement.textContent = '✓';
+                btnElement.classList.add('added');
+            }
+            return true;
+        } catch (err) {
+            if (btnElement) btnElement.disabled = false;
+            console.error('[IGRadar] Could not add whitelist entry:', err);
+            IGRadarUI.updateStatus('error', I18n.t('scan.whitelistSaveFailed'));
+            return false;
+        }
     }
 
     // ─── WIRE LISTENERS ───────────────────────────────────────────────────────
@@ -516,11 +581,16 @@ const IGRadarEvents = (function() {
         );
         document.querySelector('.tabs').addEventListener('keydown', IGRadarUI.handleTabKeyboard);
 
-        IGRadarUI.el.startBtn.addEventListener('click',    handleStart);
+        IGRadarUI.el.refreshScanBtn.addEventListener('click', handleScanAction);
+        IGRadarUI.el.startBtn.addEventListener('click', () => IGRadarUI.setUnfollowConfirmation(true, true));
+        IGRadarUI.el.confirmUnfollowBtn.addEventListener('click', () => handleStart());
+        IGRadarUI.el.cancelUnfollowBtn.addEventListener('click', () => IGRadarUI.setUnfollowConfirmation(false, true));
+        IGRadarUI.el.unfollowOptions.addEventListener('toggle', event => {
+            if (!event.currentTarget.open) IGRadarUI.setUnfollowConfirmation(false);
+        });
         IGRadarUI.el.stopBtn.addEventListener('click',     handleStop);
         IGRadarUI.el.resetBtn.addEventListener('click',    handleReset);
         IGRadarUI.el.undoBtn.addEventListener('click',     handleUndo);
-        IGRadarUI.el.dryRunMode.addEventListener('change', handleDryRunToggle);
 
         IGRadarUI.el.addKeywordBtn.addEventListener('click', handleAddKeyword);
         IGRadarUI.el.keywordInput.addEventListener('keypress', e => {

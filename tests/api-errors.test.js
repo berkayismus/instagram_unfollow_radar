@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 
-function loadAPI(fetchImpl) {
+function loadAPI(fetchImpl, rateLimits = new Map()) {
     const context = vm.createContext({
         Constants: {
             API: {
@@ -25,6 +25,10 @@ function loadAPI(fetchImpl) {
         },
         URLSearchParams,
         document: { cookie: 'ds_user_id=self; csrftoken=csrf' },
+        IGRadarStorage: {
+            getRateLimit: async userId => rateLimits.get(userId),
+            saveRateLimit: async (details, userId) => rateLimits.set(userId, details)
+        },
         fetch: fetchImpl,
         setTimeout: callback => callback(),
         console
@@ -58,6 +62,24 @@ test('HTTP failures are classified by actionable Instagram error type', async ()
             () => api.fetchFollowersPage('self', null),
             err => err.code === code && err.retriable === retriable
         );
+    }
+});
+
+test('Retry-After rejects further requests for the account across API instances', async () => {
+    for (const header of ['120', new Date(Date.now() + 120000).toUTCString()]) {
+        const now = Date.now();
+        const rateLimits = new Map();
+        const initial = loadAPI(async () => response(429, '', {
+            headers: { get: name => name === 'Retry-After' ? header : null },
+            text: async () => { throw new Error('Unreadable response'); }
+        }), rateLimits);
+        await assert.rejects(() => initial.fetchFollowersPage('self', null), err => {
+            assert.equal(err.rateLimit.endpoint, 'followers');
+            assert.equal(err.rateLimit.httpStatus, 429);
+            return err.rateLimit.until > now + 110000;
+        });
+        const next = loadAPI(async () => assert.fail('request sent during Retry-After'), rateLimits);
+        await assert.rejects(() => next.refollowUser('42'), { code: 'rate_limit' });
     }
 });
 

@@ -14,15 +14,15 @@ const IGUnfollowRadarContent = (function() {
     /** Central mutable state for the current content-script session. */
     const state = {
         isRunning:       false,
-        isPaused:        false,
         unfollowQueue:   [],
         processedUsers:  new Set(),
-        previewCount:    0,
         sessionCount:    0,
         totalUnfollowed: 0,
         keywords:        [],
         whitelist:       {},
         dryRunMode:      false,
+        confirmedUnfollow: false,
+        scanOnly:        false,
         undoQueue:       [],
         undoInFlight:    false,
         runId:           null,
@@ -30,8 +30,8 @@ const IGUnfollowRadarContent = (function() {
         runCheckpoint:   null,
         isStarting:      false,
         startPromise:    null,
+        runPromise:      null,
         lockHeartbeatId: null,
-        rateLimitUntil:  null,
         abortController: null,
         isPremium:       false,
         licenseKey:      null,
@@ -52,18 +52,18 @@ const IGUnfollowRadarContent = (function() {
         const activeStatuses = [
             Constants.STATUS.STARTED,
             Constants.STATUS.SCANNING,
-            Constants.STATUS.UNFOLLOWED,
-            Constants.STATUS.RESUMED,
-            Constants.STATUS.RATE_LIMIT
+            Constants.STATUS.UNFOLLOWED
         ];
         if (!state.isRunning && activeStatuses.includes(status)) return;
         state.currentStatus      = status;
         state.currentStatusExtra = { ...extra };
         chrome.runtime.sendMessage({
             type:            Constants.MESSAGE_TYPES.STATUS_UPDATE,
+            userId:          state.runUserId || IGRadarAPI.getCurrentUserId(),
             status,
             sessionCount:    state.sessionCount,
             totalUnfollowed: state.totalUnfollowed,
+            scanOnly:        state.scanOnly,
             ...extra
         });
     }
@@ -73,11 +73,11 @@ const IGUnfollowRadarContent = (function() {
         return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
     }
 
-    function isUsableRunCheckpoint(checkpoint, userId) {
+    function isUsableRunCheckpoint(checkpoint, userId, scanOnly = false) {
         return !!checkpoint &&
             checkpoint.version === 1 &&
             String(checkpoint.userId) === String(userId) &&
-            checkpoint.dryRunMode === state.dryRunMode &&
+            (scanOnly || checkpoint.dryRunMode === state.dryRunMode) &&
             Date.now() - checkpoint.updatedAt <= Constants.TIMING.CHECKPOINT_MAX_AGE;
     }
 
@@ -104,7 +104,6 @@ const IGUnfollowRadarContent = (function() {
             if (!currentUserId || String(currentUserId) !== String(state.runUserId)) {
                 if (state.abortController) state.abortController.abort();
                 state.isRunning = false;
-                state.isPaused  = false;
                 sendStatus(Constants.STATUS.ERROR, { message: 'account_changed' });
                 releaseRunLock(runId);
                 return;
@@ -118,7 +117,6 @@ const IGUnfollowRadarContent = (function() {
 
             if (state.abortController) state.abortController.abort();
             state.isRunning = false;
-            state.isPaused  = false;
             stopLockHeartbeat();
             sendStatus(Constants.STATUS.ERROR, { message: 'run_lock_lost' });
         }, Constants.TIMING.RUN_LOCK_HEARTBEAT);
@@ -140,18 +138,18 @@ const IGUnfollowRadarContent = (function() {
     }
 
     function runAutomation(runId) {
-        IGRadarAutomation.mainLoop(state, sendStatus)
+        state.runPromise = IGRadarAutomation.mainLoop(state, sendStatus)
             .catch(err => {
                 console.error('[IGRadar] mainLoop error:', err);
                 state.isRunning = false;
                 sendStatus(Constants.STATUS.ERROR);
             })
-            .finally(() => {
-                if (!state.isRunning && state.runId === runId) releaseRunLock(runId);
+            .finally(async () => {
+                if (!state.isRunning && state.runId === runId) await releaseRunLock(runId);
             });
     }
 
-    async function beginRun() {
+    async function beginRun({ scanOnly = false, automatic = false, confirmedUnfollow = false } = {}) {
         if (state.isRunning) return { success: true, isRunning: true };
         if (state.startPromise) return state.startPromise;
 
@@ -161,10 +159,18 @@ const IGUnfollowRadarContent = (function() {
         state.isStarting = true;
         const runId = createRunId();
         state.startPromise = (async() => {
+            await state.runPromise;
             IGRadarAccountStorage.setScope(runUserId);
             await IGRadarAccountStorage.migrateLegacy();
-            const checkpoint = await IGRadarStorage.getRunCheckpoint();
-            const resumed = isUsableRunCheckpoint(checkpoint, runUserId);
+            const settings = await IGRadarAccountStorage.get(Constants.STORAGE_KEYS.DRY_RUN_MODE);
+            state.dryRunMode = !confirmedUnfollow && !!settings[Constants.STORAGE_KEYS.DRY_RUN_MODE];
+            if (!scanOnly && state.dryRunMode) return { success: true, localPreview: true };
+            const checkpoint = await IGRadarStorage.getRunCheckpoint(scanOnly, runUserId);
+            const resumed = isUsableRunCheckpoint(checkpoint, runUserId, scanOnly);
+            const rateLimit = await IGRadarStorage.getRateLimit(runUserId);
+            if (rateLimit?.until > Date.now() || (automatic && rateLimit)) {
+                return { success: false, error: 'rate_limit', rateLimit };
+            }
             const result = await requestRunLock(Constants.ACTIONS.ACQUIRE_RUN_LOCK, runId);
             if (!result || !result.success) {
                 return {
@@ -172,15 +178,17 @@ const IGUnfollowRadarContent = (function() {
                     error: result && result.error ? result.error : 'run_lock_error'
                 };
             }
-            if (!resumed) await IGRadarStorage.clearRunActivity();
-
             state.runId           = runId;
             state.runUserId       = runUserId;
+            if (rateLimit) await IGRadarStorage.saveRateLimit(null, runUserId);
+            if (!scanOnly && !resumed) await IGRadarStorage.clearRunActivity();
+
             state.isRunning       = true;
-            state.isPaused        = false;
+            state.scanOnly        = scanOnly;
+            state.confirmedUnfollow = confirmedUnfollow;
+            state.runCheckpoint   = null;
             state.unfollowQueue   = [];
             state.processedUsers  = new Set();
-            state.previewCount    = 0;
             state.abortController = new AbortController();
             startLockHeartbeat(runId);
             runAutomation(runId);
@@ -206,21 +214,37 @@ const IGUnfollowRadarContent = (function() {
             switch (message.action) {
 
                 case Constants.ACTIONS.START: {
-                    beginRun().then(sendResponse);
+                    beginRun({
+                        scanOnly: message.scanOnly === true,
+                        confirmedUnfollow: message.scanOnly !== true && message.confirmedUnfollow === true
+                    }).then(sendResponse);
                     return true;
                 }
 
                 case Constants.ACTIONS.STOP: {
+                    if (!state.isRunning) {
+                        sendResponse({ success: true });
+                        break;
+                    }
                     if (state.abortController) state.abortController.abort();
                     const runId    = state.runId;
                     state.isRunning = false;
-                    state.isPaused  = false;
-                    sendStatus(Constants.STATUS.STOPPED);
-                    Promise.all([
-                        releaseRunLock(runId),
-                        IGRadarStorage.clearRunCheckpoint(),
-                        IGRadarStorage.clearRateLimit()
-                    ]).finally(() => sendResponse({ success: true }));
+                    sendStatus(Constants.STATUS.STOPPED, state.scanOnly
+                        ? { scanPaused: !!state.runCheckpoint }
+                        : {});
+                    const clear = state.scanOnly
+                        ? Promise.resolve()
+                        : IGRadarStorage.clearRunCheckpoint(false, state.runUserId);
+                    state.runPromise = Promise.allSettled([clear, state.runPromise])
+                        .then(([result]) => {
+                            if (result.status === 'rejected') {
+                                console.error('[IGRadar] Could not clear checkpoint:', result.reason);
+                            }
+                        })
+                        .then(() => {
+                            if (state.runId === runId) return releaseRunLock(runId);
+                        });
+                    state.runPromise.finally(() => sendResponse({ success: true }));
                     return true;
                 }
 
@@ -231,7 +255,6 @@ const IGUnfollowRadarContent = (function() {
                         if (state.abortController) state.abortController.abort();
                         const runId = state.runId;
                         state.isRunning = false;
-                        state.isPaused  = false;
                         sendStatus(Constants.STATUS.ERROR, { message: 'account_changed' });
                         releaseRunLock(runId);
                     }
@@ -241,7 +264,13 @@ const IGUnfollowRadarContent = (function() {
                         : null
                     ).catch(err => {
                         console.error('[IGRadar] Account storage migration failed:', err);
-                    }).finally(() => {
+                    }).then(async () => {
+                        const rateLimit = statusUserId && !state.isRunning
+                            ? await IGRadarStorage.getRateLimit(statusUserId)
+                            : null;
+                        const scanCheckpoint = statusUserId && !state.isRunning
+                            ? await IGRadarStorage.getRunCheckpoint(true, statusUserId)
+                            : null;
                         sendResponse({
                             success: true,
                             isRunning: state.isRunning,
@@ -250,9 +279,18 @@ const IGUnfollowRadarContent = (function() {
                                 status: state.currentStatus,
                                 sessionCount: state.sessionCount,
                                 totalUnfollowed: state.totalUnfollowed,
-                                ...state.currentStatusExtra
+                                scanOnly: state.scanOnly,
+                                ...state.currentStatusExtra,
+                                scanPaused: isUsableRunCheckpoint(scanCheckpoint, statusUserId, true),
+                                ...(rateLimit && {
+                                    ...rateLimit,
+                                    status: Constants.STATUS.RATE_LIMIT
+                                })
                             }
                         });
+                    }).catch(err => {
+                        console.error('[IGRadar] Could not load run status:', err);
+                        sendResponse({ success: false });
                     });
                     return true;
                 }
@@ -263,15 +301,8 @@ const IGUnfollowRadarContent = (function() {
                     sendResponse({ success: true });
                     break;
 
-                case Constants.ACTIONS.UPDATE_WHITELIST:
-                    state.whitelist = message.whitelist || {};
-                    IGRadarAccountStorage.set({ [Constants.STORAGE_KEYS.WHITELIST]: state.whitelist });
-                    sendResponse({ success: true });
-                    break;
-
                 case Constants.ACTIONS.TOGGLE_DRY_RUN:
-                    state.dryRunMode = message.enabled;
-                    IGRadarAccountStorage.set({ [Constants.STORAGE_KEYS.DRY_RUN_MODE]: state.dryRunMode });
+                    if (!state.isRunning) state.dryRunMode = message.enabled;
                     sendResponse({ success: true });
                     break;
 
@@ -434,11 +465,13 @@ const IGUnfollowRadarContent = (function() {
                     }
                     const checkpoint = await IGRadarStorage.getRunCheckpoint();
                     const canResume = isUsableRunCheckpoint(checkpoint, userId);
-                    if (canResume) {
-                        const result = await beginRun();
-                        if (!result.success) sendStatus(Constants.STATUS.READY);
+                    if (canResume && !state.dryRunMode && !checkpoint.requiresManualResume) {
+                        const result = await beginRun({ automatic: true });
+                        if (!result.success && result.error !== 'rate_limit') {
+                            sendStatus(Constants.STATUS.READY);
+                        }
                     } else {
-                        if (checkpoint) await IGRadarStorage.clearRunCheckpoint();
+                        if (checkpoint && !canResume) await IGRadarStorage.clearRunCheckpoint();
                         sendStatus(Constants.STATUS.READY);
                     }
                 })

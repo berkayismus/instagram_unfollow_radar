@@ -16,7 +16,7 @@
         <header class="header">
             <div class="header-content">
                 <h1 class="app-title">
-                    <span class="app-title-icon" aria-hidden="true">📸</span>
+                    <img class="app-title-icon" src="../../assets/icons/icon48.png" width="30" height="30" alt="">
                     <span class="app-title-text" data-i18n="app.title">Instagram Unfollow Radar</span>
                 </h1>
                 <div class="header-buttons">
@@ -29,19 +29,18 @@
                         aria-label="Toggle theme" aria-pressed="false" title="Dark Mode">🌙</button>
                 </div>
             </div>
-            <p class="subtitle" data-i18n="app.subtitle">Seni takip etmeyenleri otomatik bul ve takipten çık</p>
         </header>
 
         <!-- Tabs -->
         <div class="tabs" role="tablist" aria-label="Extension sections">
             <button class="tab-btn active" data-tab="main" data-i18n="tabs.main" role="tab" id="tab-main"
-                aria-selected="true" aria-controls="main-tab" tabindex="0">Ana</button>
+                aria-selected="true" aria-controls="main-tab" tabindex="0">Sonuçlar</button>
             <button class="tab-btn" data-tab="filters" data-i18n="tabs.filters" role="tab" id="tab-filters"
                 aria-selected="false" aria-controls="filters-tab" tabindex="-1">Filtreler</button>
             <button class="tab-btn" data-tab="watch" data-i18n="tabs.watch" role="tab" id="tab-watch"
                 aria-selected="false" aria-controls="watch-tab" tabindex="-1">İzleme</button>
             <button class="tab-btn" data-tab="stats" data-i18n="tabs.stats" role="tab" id="tab-stats"
-                aria-selected="false" aria-controls="stats-tab" tabindex="-1">İstatistikler</button>
+                aria-selected="false" aria-controls="stats-tab" tabindex="-1">Geçmiş</button>
             <button class="tab-btn tab-btn--premium" data-tab="premium" data-i18n="tabs.premium" role="tab" id="tab-premium"
                 aria-selected="false" aria-controls="premium-tab" tabindex="-1">Premium</button>
         </div>
@@ -49,89 +48,68 @@
         <!-- Main Tab -->
         <div class="tab-content active" id="main-tab" role="tabpanel" aria-labelledby="tab-main" tabindex="0">
 
-            <!-- Stats -->
-            <div class="stats" role="region" aria-label="Statistics">
-                <div class="stat-item">
-                    <span class="stat-label" data-i18n="stats.dailyLimit">24 Saatlik Limit</span>
-                    <span class="stat-value" id="sessionCount" aria-live="polite">0/100</span>
-                    <div class="stat-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                        <div class="stat-progress-fill" id="sessionProgress"></div>
+            <section class="scan-panel" aria-labelledby="scanTitle">
+                <h2 id="scanTitle" data-i18n="scan.title">Geri takip etmeyenler</h2>
+                <div id="scanEmptyState">
+                    <p class="scan-caption" data-i18n="scan.intro">Takipçi ve takip edilen listelerini karşılaştır. Tarama takip durumunu değiştirmez.</p>
+                </div>
+                <div class="scan-actions">
+                    <p id="scanSummary" class="scan-summary" aria-live="polite" hidden>
+                        <span id="scanSummaryCount" class="scan-summary-count"></span>
+                        <span id="scanSummaryDate" class="scan-summary-date"></span>
+                    </p>
+                    <button id="refreshScanBtn" class="btn btn-primary" type="button" disabled>
+                        <span id="refreshScanLabel" data-i18n="scan.start">Listeyi tara</span>
+                    </button>
+                    <button id="stopBtn" class="btn btn-outline" type="button" hidden>
+                        <span id="stopLabel" data-i18n="buttons.stop">Durdur</span>
+                    </button>
+                </div>
+
+                <div class="status-bar" id="statusBar" role="status" aria-live="polite" hidden>
+                    <span class="status-indicator" id="statusIndicator" aria-hidden="true"></span>
+                    <span id="statusText"></span>
+                </div>
+
+                <div id="rateLimitAlert" class="alert scan-pause" style="display: none;" role="status">
+                    <p><strong data-i18n="alerts.rateLimit">İşlem duraklatıldı</strong></p>
+                    <p id="rateLimitText"></p>
+                    <p id="rateLimitCountdown" class="rate-limit-timing" aria-live="off"></p>
+                </div>
+
+                <div id="scanResults" class="scan-results" hidden>
+                    <p id="scanZeroResults" class="scan-caption" hidden></p>
+                    <ul id="scanUsers" class="user-list"></ul>
+                </div>
+            </section>
+
+            <details id="unfollowOptions" class="unfollow-options" hidden>
+                <summary data-i18n="scan.unfollowOptions">Otomatik takipten çıkma</summary>
+                <div class="unfollow-body">
+                    <p class="scan-caption" data-i18n="scan.unfollowHelp">Instagram’daki güncel listeye ve filtrelerine göre çalışır.</p>
+                    <button id="startBtn" class="btn btn-outline" type="button" disabled
+                        data-i18n="buttons.start">Takipten çıkmayı başlat</button>
+                    <div id="limitReachedAlert" class="alert alert-info" style="display: none;" role="alert"
+                        aria-live="assertive">
+                        <p><strong>✋ <span data-i18n="alerts.dailyLimitReached">24 Saatlik Limit Doldu</span></strong></p>
+                        <p id="limitReachedDesc" data-i18n="alerts.dailyLimitDesc">Son 24 saatte limitinizi doldurdunuz.</p>
+                        <p id="limitUpgradeHint" class="upgrade-hint" style="display: none;">
+                            ⭐ <span data-i18n="alerts.upgradeHint">Daha fazlası için Premium'a geçin</span>
+                        </p>
                     </div>
+                    <section id="unfollowConfirmation" class="unfollow-confirmation"
+                        aria-labelledby="unfollowConfirmationTitle" hidden>
+                        <h3 id="unfollowConfirmationTitle" data-i18n="scan.confirmTitle">Otomatik takipten çıkma başlasın mı?</h3>
+                        <p class="scan-caption" data-i18n="scan.confirmHint">Onay verdiğinde, eklenti filtrelerine göre gerçek takipten çıkma işlemlerine başlar.</p>
+                        <div class="confirmation-actions">
+                            <button id="cancelUnfollowBtn" class="btn btn-outline" type="button"
+                                data-i18n="scan.cancel">Vazgeç</button>
+                            <button id="confirmUnfollowBtn" class="btn btn-danger" type="button" disabled
+                                data-i18n="scan.confirm">Onayla ve başlat</button>
+                        </div>
+                    </section>
                 </div>
-                <div class="stat-item">
-                    <span class="stat-label" data-i18n="stats.totalUnfollowed">Toplam Çıkarılan</span>
-                    <span class="stat-value" id="totalCount" aria-live="polite">0</span>
-                </div>
-            </div>
-
-            <!-- Status Bar -->
-            <div class="status-bar" id="statusBar" role="status" aria-live="polite">
-                <span class="status-indicator" id="statusIndicator" aria-hidden="true"></span>
-                <span id="statusText" data-i18n="status.ready">Hazır</span>
-            </div>
-
-            <!-- Rate limit alert -->
-            <div id="rateLimitAlert" class="alert alert-danger" style="display: none;" role="alert"
-                aria-live="assertive">
-                <p><strong>🚫 <span data-i18n="alerts.rateLimit">Rate Limit!</span></strong></p>
-                <p id="rateLimitText" data-i18n="alerts.rateLimitDesc">Instagram hız sınırına takıldınız.</p>
-                <p id="rateLimitCountdown" style="font-weight: bold;" aria-live="polite">--</p>
-            </div>
-
-            <!-- Daily limit alert -->
-            <div id="limitReachedAlert" class="alert alert-info" style="display: none;" role="alert"
-                aria-live="assertive">
-                <p><strong>✋ <span data-i18n="alerts.dailyLimitReached">24 Saatlik Limit Doldu</span></strong></p>
-                <p id="limitReachedDesc" data-i18n="alerts.dailyLimitDesc">Son 24 saatte limitinizi doldurdunuz.</p>
-                <p id="limitUpgradeHint" class="upgrade-hint" style="display: none;">
-                    ⭐ <span data-i18n="alerts.upgradeHint">Daha fazlası için Premium'a geçin</span>
-                </p>
-            </div>
-
-            <!-- Dry-run toggle -->
-            <label class="toggle-row">
-                <span data-i18n="controls.dryRunMode">Dry Run Mode (Test)</span>
-                <span class="toggle-switch" aria-hidden="true">
-                    <input type="checkbox" id="dryRunMode">
-                    <span class="toggle-thumb"></span>
-                </span>
-            </label>
-
-            <!-- Main controls -->
-            <div class="controls" role="group" aria-label="Main controls">
-                <button id="startBtn" class="btn btn-primary" type="button">▶
-                    <span data-i18n="buttons.start">Başlat</span>
-                </button>
-                <button id="stopBtn" class="btn btn-danger" style="display: none;" type="button">■
-                    <span data-i18n="buttons.stop">Durdur</span>
-                </button>
-            </div>
-
-            <div class="control-row" role="group" aria-label="Secondary controls">
-                <button id="undoBtn" class="btn btn-secondary" style="display: none;" type="button">↶
-                    <span data-i18n="buttons.undo">Geri Al</span>
-                    (<span id="undoCount" aria-hidden="true">0</span>)
-                </button>
-                <button id="resetBtn" class="btn btn-secondary" type="button">🔄
-                    <span data-i18n="buttons.reset">Sıfırla</span>
-                </button>
-            </div>
-
-            <!-- Processed user list -->
-            <div class="user-list-container" aria-labelledby="userListTitle">
-                <h3 id="userListTitle" data-i18n="userList.title">İşlenen Kullanıcılar</h3>
-                <div class="user-list-empty" id="userListEmpty">
-                    <span class="empty-icon" aria-hidden="true">👥</span>
-                    <span data-i18n="userList.empty">No users processed yet</span>
-                </div>
-                <ul class="user-list" id="userList" role="list" aria-live="polite"></ul>
-            </div>
-
-            <div class="info">
-                <p class="last-run">
-                    <span data-i18n="info.lastRun">Son çalıştırma</span>: <span id="lastRun">-</span>
-                </p>
-            </div>
+            </details>
         </div>
 
         <!-- Filters Tab -->
@@ -190,6 +168,20 @@
 
         <!-- Stats Tab -->
         <div class="tab-content" id="stats-tab" role="tabpanel" aria-labelledby="tab-stats" hidden>
+            <div class="stats" role="region" aria-label="Statistics">
+                <div class="stat-item">
+                    <span class="stat-label" data-i18n="stats.dailyLimit">24 Saatlik Limit</span>
+                    <span class="stat-value" id="sessionCount" aria-live="polite">—</span>
+                    <div class="stat-progress" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+                        <div class="stat-progress-fill" id="sessionProgress"></div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label" data-i18n="stats.totalUnfollowed">Toplam Çıkarılan</span>
+                    <span class="stat-value" id="totalCount" aria-live="polite">0</span>
+                </div>
+            </div>
+
             <section class="stats-section" aria-labelledby="statsTitle">
                 <h3 id="statsTitle">📊 <span data-i18n="statsTab.last30Days">Son 30 Gün</span></h3>
                 <div class="ct-chart" id="chart" role="img" aria-label="Unfollow statistics chart"></div>
@@ -198,6 +190,32 @@
                 </button>
                 <p id="exportCsvLock" class="export-lock-hint" style="display: none;" data-i18n="premium.exportLockHint">🔒 CSV indirme Premium özelliğidir</p>
             </section>
+
+            <!-- Processed user list -->
+            <div class="user-list-container" aria-labelledby="userListTitle">
+                <h3 id="userListTitle" data-i18n="userList.title">İşlenen Kullanıcılar</h3>
+                <div class="user-list-empty" id="userListEmpty">
+                    <span class="empty-icon" aria-hidden="true">👥</span>
+                    <span data-i18n="userList.empty">No users processed yet</span>
+                </div>
+                <ul class="user-list" id="userList" role="list" aria-live="polite"></ul>
+            </div>
+
+            <div class="info">
+                <p class="last-run">
+                    <span data-i18n="info.lastRun">Son çalıştırma</span>: <span id="lastRun">-</span>
+                </p>
+            </div>
+
+            <div class="history-actions">
+                <button id="undoBtn" class="btn btn-outline" style="display: none;" type="button">
+                    <span data-i18n="buttons.undo">Geri Al</span>
+                    (<span id="undoCount" aria-hidden="true">0</span>)
+                </button>
+                <button id="resetBtn" class="btn btn-outline" type="button"
+                    data-i18n="buttons.reset">İstatistikleri sıfırla</button>
+            </div>
+            <p id="historyStatus" class="scan-caption" role="status"></p>
         </div>
 
         <!-- Premium Tab -->
@@ -290,18 +308,6 @@
 
             </section>
         </div>
-
-        <!-- Warning footer -->
-        <aside class="warning" role="note">
-            <p><strong>⚠️ <span data-i18n="warning.title">Bilmeniz gerekenler</span></strong></p>
-            <ul>
-                <li data-i18n="warning.item1">Instagram’da oturumunuz açık olmalı</li>
-                <li data-i18n="warning.item2">Her işlem arasında birkaç saniye beklenir</li>
-                <li id="warningLimitItem" data-i18n="warning.item4">Günlük limit: ücretsiz 10, Premium 500 kişi</li>
-                <li data-i18n="warning.item5">Limit her 24 saatte bir sıfırlanır</li>
-            </ul>
-        </aside>
-
     </div>
 
     <script src="../../vendor/chartist.min.js"></script>
@@ -310,6 +316,7 @@
     <script src="../shared/accountStorage.js"></script>
     <script src="../shared/watchlistLimits.js"></script>
     <script src="../shared/i18n.js"></script>
+    <script src="../content/filters.js"></script>
     <script src="ui.js"></script>
     <script src="events.js"></script>
     <script src="popup.js"></script>

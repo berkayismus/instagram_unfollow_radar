@@ -6,7 +6,212 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 
-async function loadPopup(statusResponse) {
+function loadScanUI(stored = {}, { scope = null, messages = [] } = {}) {
+    const elements = new Map();
+    const makeElement = () => ({
+        children: [],
+        dataset: {},
+        style: {},
+        classList: { add() {}, toggle() {} },
+        handlers: {},
+        addEventListener(name, handler) { this.handlers[name] = handler; },
+        querySelectorAll(selector) {
+            return this.children.flatMap(child => {
+                if (selector === '[data-whitelist-remove]' && Object.hasOwn(child.dataset, 'whitelistRemove')) {
+                    return [child];
+                }
+                return child.querySelectorAll(selector);
+            });
+        },
+        focus() {},
+        setAttribute(name, value) { this[name] = value; },
+        appendChild(child) { this.children.push(child); },
+        append(...children) { this.children.push(...children); },
+        replaceChildren(fragment) { this.children = fragment?.children || []; }
+    });
+    let now = Date.now();
+    let tick;
+    const context = vm.createContext({
+        Date: class extends Date { static now() { return now; } },
+        setInterval: callback => { tick = callback; return 1; },
+        clearInterval() {},
+        document: {
+            querySelectorAll: () => [],
+            querySelector: makeElement,
+            getElementById(id) {
+                if (!elements.has(id)) elements.set(id, makeElement());
+                return elements.get(id);
+            },
+            createElement: makeElement,
+            createDocumentFragment: makeElement
+        },
+        IGRadarAccountStorage: {
+            get: async () => structuredClone(stored),
+            set: async values => Object.assign(stored, structuredClone(values)),
+            getScope: () => scope
+        },
+        chrome: {
+            tabs: {
+                async sendMessage(_tab, message) {
+                    messages.push(message);
+                    return { success: true };
+                },
+                async create(options) { messages.push(options); }
+            }
+        },
+        I18n: {
+            t: (key, { count, time, date } = {}) => String(count ?? time ?? date ?? key),
+            getLocale: () => 'en'
+        },
+        fetch: async () => assert.fail('preview tried to make a network request')
+    });
+    for (const file of [
+        'src/shared/constants.js', 'src/content/filters.js', 'src/popup/ui.js', 'src/popup/events.js'
+    ]) {
+        vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context);
+    }
+    const ui = vm.runInContext('IGRadarUI', context);
+    ui.cacheElements();
+    const events = vm.runInContext('IGRadarEvents', context);
+    return { ui, events, advance(milliseconds) { now += milliseconds; tick?.(); } };
+}
+
+test('saved preview shows and filters local results without sending a request', async () => {
+    const stored = {
+        igScanSnapshot: {
+            completedAt: Date.UTC(2026, 11, 6, 11, 26, 29),
+            candidates: [
+                { username: 'visible', fullName: 'Visible' },
+                { username: 'filtered', fullName: 'Filter Match' }
+            ]
+        }
+    };
+    const { ui } = loadScanUI(stored);
+    await ui.loadScanResults();
+    assert.equal(ui.el.scanResults.hidden, false);
+    assert.equal(ui.el.scanSummaryCount.textContent, '2');
+    assert.match(ui.el.scanSummaryDate.textContent, /\b\d{1,2}:\d{2}\b/);
+    assert.doesNotMatch(ui.el.scanSummaryDate.textContent, /\d{1,2}:\d{2}:\d{2}/);
+    ui.setRunning(true, true);
+    assert.equal(ui.el.scanResults.hidden, false);
+    assert.equal(ui.el.stopLabel.textContent, 'scan.stop');
+    ui.setRunning(false);
+
+    stored.igKeywords = ['filter match'];
+    await ui.loadScanResults();
+    assert.equal(ui.el.scanSummaryCount.textContent, '1');
+    assert.equal(ui.el.scanUsers.children[0].children[1].textContent, '@visible');
+    assert.equal(stored.igScanSnapshot.candidates.length, 2);
+});
+
+test('refresh stays available for reconnecting and unlocks when the wait expires', () => {
+    const { ui, advance } = loadScanUI();
+    ui.setInstagramTab(false);
+    assert.equal(ui.el.refreshScanBtn.disabled, false);
+    assert.equal(ui.el.refreshScanLabel.textContent, 'scan.openInstagram');
+    ui.setInstagramTab(true);
+    assert.equal(ui.el.refreshScanBtn.disabled, false);
+    assert.equal(ui.el.startBtn.disabled, true);
+
+    ui.handleRateLimitMessage({ until: Date.now() + 30000, httpStatus: 429, scanPaused: true });
+    assert.equal(ui.el.refreshScanBtn.disabled, true);
+    assert.match(ui.el.rateLimitCountdown.textContent, /^0:[23][0-9]$/);
+    advance(31000);
+    assert.equal(ui.el.refreshScanBtn.disabled, false);
+    assert.equal(ui.el.refreshScanLabel.textContent, 'scan.resume');
+    assert.equal(ui.el.rateLimitCountdown.textContent, 'scan.manualRetry');
+});
+
+test('first scan is read-only and automation needs a separate confirmation', async () => {
+    const stored = {};
+    const messages = [];
+    const { ui, events } = loadScanUI(stored, { scope: 'self', messages });
+    events.setCurrentTab({ id: 7, url: 'https://www.instagram.com/' });
+    events.setup();
+    ui.setInstagramTab(true);
+    await ui.loadScanResults();
+    assert.equal(ui.el.unfollowOptions.hidden, true);
+    assert.equal(ui.el.refreshScanLabel.textContent, 'scan.start');
+    await ui.el.refreshScanBtn.handlers.click();
+    assert.deepEqual(JSON.parse(JSON.stringify(messages)), [
+        { action: 'START', scanOnly: true, confirmedUnfollow: false }
+    ]);
+
+    stored.igScanSnapshot = {
+        completedAt: Date.now(),
+        candidates: [{ username: 'candidate', fullName: '' }]
+    };
+    ui.setRunning(false);
+    await ui.loadScanResults();
+    assert.equal(ui.el.unfollowOptions.hidden, false);
+    ui.el.startBtn.handlers.click();
+    assert.equal(ui.el.unfollowConfirmation.hidden, false);
+    assert.equal(messages.length, 1);
+    ui.el.cancelUnfollowBtn.handlers.click();
+    assert.equal(ui.el.unfollowConfirmation.hidden, true);
+    assert.equal(messages.length, 1);
+    ui.el.startBtn.handlers.click();
+    await ui.el.confirmUnfollowBtn.handlers.click();
+    assert.deepEqual(JSON.parse(JSON.stringify(messages[1])), {
+        action: 'START', scanOnly: false, confirmedUnfollow: true
+    });
+});
+
+test('off Instagram the primary action opens Instagram without starting a scan', async () => {
+    const messages = [];
+    const { ui, events } = loadScanUI({}, { messages });
+    events.setCurrentTab({ id: 7, url: 'https://example.test/' });
+    events.setup();
+    ui.setInstagramTab(false);
+    await ui.el.refreshScanBtn.handlers.click();
+    assert.deepEqual(JSON.parse(JSON.stringify(messages)), [{ url: 'https://www.instagram.com/' }]);
+});
+
+test('result rows can be protected and then returned to the candidate list', async () => {
+    const stored = { igScanSnapshot: {
+        completedAt: Date.now(),
+        candidates: [
+            { username: 'keep_first', fullName: '' },
+            { username: 'keep_second', fullName: '' }
+        ]
+    } };
+    const messages = [];
+    const { ui } = loadScanUI(stored, { scope: 'self', messages });
+    ui.setInstagramTab(true);
+    await ui.loadScanResults();
+    const buttons = ui.el.scanUsers.children.map(row => row.children[2]);
+    assert.ok(buttons.every(button => button.textContent === 'scan.addWhitelist'));
+    await Promise.all(buttons.map(button => button.handlers.click()));
+
+    assert.deepEqual(Object.keys(stored.igWhitelist), ['keep_first', 'keep_second']);
+    assert.equal(ui.el.scanSummaryCount.textContent, '0');
+    assert.equal(ui.el.scanUsers.children.length, 2);
+    assert.ok(ui.el.scanUsers.children.every(row =>
+        !row.children[2].disabled && row.children[2].textContent === 'scan.whitelisted'
+    ));
+    assert.equal(ui.el.confirmUnfollowBtn.disabled, true);
+
+    const removeButton = ui.el.scanUsers.children[0].children[2];
+    assert.equal(removeButton.title, 'scan.removeWhitelist');
+    ui.setRunning(true, false);
+    assert.equal(removeButton.disabled, true);
+    await removeButton.handlers.click();
+    assert.deepEqual(Object.keys(stored.igWhitelist), ['keep_first', 'keep_second']);
+
+    ui.setRunning(true, true);
+    assert.equal(removeButton.disabled, false);
+    await removeButton.handlers.click();
+    ui.setRunning(false);
+    assert.deepEqual(Object.keys(stored.igWhitelist), ['keep_second']);
+    assert.equal(ui.el.scanSummaryCount.textContent, '1');
+    assert.equal(ui.el.scanUsers.children[0].children[2].textContent, 'scan.addWhitelist');
+    assert.equal(ui.el.confirmUnfollowBtn.disabled, false);
+    assert.deepEqual(messages, []);
+});
+
+async function loadPopup(statusResponse, {
+    revalidate = async () => ({}), getStatus = async () => statusResponse
+} = {}) {
     let domReady;
     let runtimeListener;
     const calls = [];
@@ -17,13 +222,14 @@ async function loadPopup(statusResponse) {
         loadStats: async () => calls.push(['loadStats']),
         loadKeywords: async () => calls.push(['loadKeywords']),
         loadWhitelist: async () => calls.push(['loadWhitelist']),
-        loadDryRunMode: async () => calls.push(['loadDryRunMode']),
+        loadScanResults: async () => calls.push(['loadScanResults']),
         loadUndoQueue: async () => calls.push(['loadUndoQueue']),
         loadProcessedUsers: async () => calls.push(['loadProcessedUsers']),
         renderPremiumStatus: (...args) => calls.push(['renderPremiumStatus', ...args]),
         switchTab: tab => calls.push(['switchTab', tab]),
         handleStatusUpdate: data => calls.push(['handleStatusUpdate', data]),
         setRunning: running => calls.push(['setRunning', running]),
+        setInstagramTab: available => calls.push(['setInstagramTab', available]),
         updateStatus: (...args) => calls.push(['updateStatus', ...args]),
         handleRateLimitMessage: data => calls.push(['handleRateLimitMessage', data]),
         addUserToList: (...args) => calls.push(['addUserToList', ...args])
@@ -51,7 +257,7 @@ async function loadPopup(statusResponse) {
             setCurrentTab: tab => calls.push(['setCurrentTab', tab.id]),
             setup: () => calls.push(['eventsSetup'])
         },
-        IGRadarGumroadLicense: { revalidate: async () => ({}) },
+        IGRadarGumroadLicense: { revalidate },
         IGRadarAccountStorage: {
             setScope: userId => calls.push(['setScope', userId]),
             migrateLegacy: async () => calls.push(['migrateLegacy']),
@@ -73,7 +279,7 @@ async function loadPopup(statusResponse) {
                 query: async () => [{ id: 7, url: 'https://www.instagram.com/' }],
                 sendMessage: async (_tabId, message) => {
                     calls.push(['tabMessage', message.action]);
-                    if (message.action === constants.ACTIONS.GET_STATUS) return statusResponse;
+                    if (message.action === constants.ACTIONS.GET_STATUS) return getStatus();
                     return { success: true };
                 }
             },
@@ -170,6 +376,28 @@ test('reopened popup keeps a rate-limited run paused', async () => {
     assert.ok(popup.calls.some(call =>
         call[0] === 'handleStatusUpdate' && call[1].status === 'rate_limit'
     ));
-    assert.equal(popup.calls.at(-1)[0], 'setRunning');
-    assert.equal(popup.calls.at(-1)[1], false);
+    assert.ok(popup.calls.some(call => call[0] === 'setRunning' && call[1] === false));
+});
+
+test('popup connects scan controls while the license check is still pending', async () => {
+    let finishLicense;
+    const pendingLicense = new Promise(resolve => { finishLicense = resolve; });
+    const popup = await loadPopup({
+        success: true, isRunning: false, userId: 'self', statusData: { status: 'ready' }
+    }, { revalidate: () => pendingLicense });
+
+    assert.ok(popup.calls.some(([name]) => name === 'eventsSetup'));
+    assert.ok(popup.calls.some(([name, available]) => name === 'setInstagramTab' && available));
+    assert.ok(!popup.calls.some(([name]) => name === 'renderPremiumStatus'));
+    finishLicense({});
+});
+
+test('missing content script shows reconnect instructions and keeps refresh available', async () => {
+    const popup = await loadPopup(null, {
+        getStatus: async () => { throw new Error('Receiving end does not exist'); }
+    });
+    assert.ok(popup.calls.some(([name, , message]) =>
+        name === 'updateStatus' && message.includes('scan.connectionUnavailable')
+    ));
+    assert.ok(popup.calls.some(([name, available]) => name === 'setInstagramTab' && available));
 });

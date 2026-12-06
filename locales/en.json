@@ -4,9 +4,9 @@
         "subtitle": "Automatically find and unfollow non-followers on Instagram"
     },
     "tabs": {
-        "main": "Main",
+        "main": "Results",
         "filters": "Filters",
-        "stats": "Statistics",
+        "stats": "History",
         "watch": "Watch",
         "premium": "Premium"
     },
@@ -38,22 +38,22 @@
         "completed": "Completed"
     },
     "alerts": {
-        "rateLimit": "Rate Limit!",
+        "rateLimit": "Run paused",
         "rateLimitDesc": "Instagram has rate-limited you. Please wait.",
         "dailyLimitReached": "24 Hour Limit Reached",
         "dailyLimitDesc": "You have reached your daily unfollow limit. Please wait 24 hours for a new session.",
         "upgradeHint": "Upgrade to Premium for 500 unfollows/day"
     },
     "buttons": {
-        "start": "Start",
+        "start": "Start unfollowing",
         "stop": "Stop",
         "undo": "Undo",
-        "reset": "Reset",
+        "reset": "Reset statistics",
         "add": "Add",
         "exportCsv": "Export CSV"
     },
     "controls": {
-        "dryRunMode": "Dry Run Mode (Test)"
+        "dryRunMode": "Dry Run (local preview)"
     },
     "filters": {
         "keywordsTitle": "Keywords",
@@ -107,6 +107,45 @@
             "unknownAction": "Extension was updated — refresh your Instagram tab and try again.",
             "network": "Connection problem. Refresh Instagram and try again."
         }
+    },
+    "scan": {
+        "refresh": "Refresh list",
+        "connectionUnavailable": "The extension couldn’t connect to this Instagram tab. Reload the tab and try again.",
+        "title": "Not following you back",
+        "resultCount": "{count} unfollow candidates",
+        "addWhitelist": "Add to whitelist",
+        "whitelisted": "Whitelisted",
+        "whitelistUser": "Add @{username} to the whitelist",
+        "removeWhitelist": "Remove from whitelist",
+        "removeWhitelistUser": "Remove @{username} from the whitelist",
+        "removeWhitelistAfterRun": "Wait for the unfollow run to finish before removing an account from the whitelist.",
+        "whitelistSaveFailed": "Couldn’t save the whitelist. Try again.",
+        "lastScan": "Last scan {date}",
+        "completed": "List refreshed",
+        "limitedFollowers": "Instagram limited requests while scanning followers.",
+        "limitedFollowing": "Instagram limited requests while scanning followed accounts.",
+        "limitedUnfollow": "Instagram limited requests while unfollowing.",
+        "retryAfter": "Wait {time} before retrying.",
+        "manualRetry": "Retry when you’re ready.",
+        "start": "Scan lists",
+        "resume": "Resume scan",
+        "stop": "Stop scan",
+        "intro": "The scan compares your followers and following lists. Your follow status stays the same.",
+        "openInstagram": "Open Instagram",
+        "openInstagramHint": "Sign in to Instagram to scan your lists.",
+        "noMatches": "Everyone in your following list follows you back.",
+        "filteredEmpty": "No accounts match your active filters.",
+        "unfollowOptions": "Automatic unfollowing",
+        "unfollowHelp": "Uses the current Instagram list and your active filters.",
+        "confirmTitle": "Start automatic unfollowing?",
+        "confirmHint": "Confirming starts changing who you follow based on your active filters.",
+        "cancel": "Cancel",
+        "confirm": "Confirm and start",
+        "readingFollowers": "Reading followers · {count} accounts",
+        "readingFollowing": "Reading following · {count} accounts",
+        "unfollowed": "Unfollowed @{username}.",
+        "unfollowCompleted": "Run complete. Refresh the list for current results.",
+        "resumeSaved": "Scan progress was saved."
     },
     "userList": {
         "title": "Processed Users",
@@ -190,7 +229,6 @@
         "removeWhitelist": "Remove @{username} from protection list",
         "undoUser": "Undo unfollow for @{username}",
         "whitelistUser": "Add @{username} to protection list",
-        "rateLimitCountdown": "will automatically resume after",
         "found": "found",
         "chartDescription": "Chart showing the number of users unfollowed in the last 30 days"
     }

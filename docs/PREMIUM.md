@@ -17,7 +17,7 @@ Diğer temel özellikler iki planda da kullanılabilir.
 3. Uzantı anahtarı Gumroad `licenses/verify` API’siyle doğrular.
 4. Başarılı sonuçta Premium durumu, lisans anahtarı ve satın alma e-postası yerel depolamaya yazılır.
 
-Lisans 12 saatte bir ve popup açıldığında yeniden doğrulanır. İade, dispute/chargeback veya bitmiş/iptal edilmiş/yenilenememiş abonelik Premium erişimini kaldırır. Gumroad’a ağ nedeniyle ulaşılamazsa son başarılı doğrulamadan sonra en fazla 72 saatlik offline grace period uygulanır; Gumroad’un geçerli bir olumsuz yanıtı grace period kullanmaz.
+Lisans durumu popup açılışında kontrol edilir; son doğrulamadan 12 saat geçmişse Gumroad ile yeniden doğrulanır. Aynı kontrol 12 saatlik arka plan alarmıyla da çalışır. İade, dispute/chargeback veya bitmiş/iptal edilmiş/yenilenememiş abonelik Premium erişimini kaldırır. Gumroad’a ağ nedeniyle ulaşılamazsa son başarılı doğrulamadan sonra en fazla 72 saatlik offline grace period uygulanır; Gumroad’un geçerli bir olumsuz yanıtı grace period kullanmaz.
 
 **Lisansı Kaldır** yalnızca cihazdaki Premium durumunu temizler; Gumroad aboneliğini iptal etmez. Abonelik Gumroad üzerinden yönetilir.
 

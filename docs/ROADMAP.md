@@ -9,7 +9,7 @@
 - Sekmeler arası tek aktif otomasyon kilidi ve heartbeat
 - Hesap değişikliğinde otomatik durdurma
 - Watchlist snapshot bütünlüğü ve seri mutation kuyruğu
-- Tarama/cursor/kuyruk checkpoint’leri ve sayfa yenileme veya rate-limit sonrası otomatik devam
+- Tarama ve işlem kuyruğu checkpoint’leri, yerel önizleme ve hız sınırı sonrası kullanıcı isteğiyle devam
 - Instagram hesabına göre ayrılmış yerel veri ve kayıpsız legacy migration
 - Periyodik Premium doğrulaması, iptal/iade kontrolleri ve offline grace period
 - Legacy 50 işlem batch duraklamasının kaldırılması

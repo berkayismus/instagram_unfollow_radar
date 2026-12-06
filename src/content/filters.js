@@ -9,6 +9,11 @@
 const IGRadarFilters = (function() {
     'use strict';
 
+    function isWhitelisted(username, whitelist) {
+        const normalized = username.toLowerCase().replace(/^@/, '');
+        return Object.hasOwn(whitelist, normalized);
+    }
+
     /**
      * Determines whether a given user should be skipped based on
      * the caller-supplied whitelist and keyword rules.
@@ -20,9 +25,7 @@ const IGRadarFilters = (function() {
      * @returns {{ skip: boolean, reason: string|null }}
      */
     function shouldSkipUser(username, displayText, whitelist, keywords) {
-        const normalized = username.toLowerCase().replace('@', '');
-
-        if (whitelist[normalized]) {
+        if (isWhitelisted(username, whitelist)) {
             return { skip: true, reason: 'whitelist' };
         }
 
@@ -36,5 +39,5 @@ const IGRadarFilters = (function() {
         return { skip: false, reason: null };
     }
 
-    return { shouldSkipUser };
+    return { isWhitelisted, shouldSkipUser };
 })();

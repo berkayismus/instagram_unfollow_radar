@@ -25,7 +25,7 @@ const IGRadarStorage = (function() {
             SK.SESSION_COUNT, SK.SESSION_START, SK.TOTAL_UNFOLLOWED,
             SK.LAST_RUN,
             SK.KEYWORDS,      SK.WHITELIST,      SK.DRY_RUN_MODE,
-            SK.UNDO_QUEUE,    SK.RATE_LIMIT_UNTIL,
+            SK.UNDO_QUEUE,
             SK.UNFOLLOW_STATS, SK.UNFOLLOW_HISTORY,
             SK.IS_PREMIUM,    SK.LICENSE_KEY,    SK.LICENSE_EMAIL
         ];
@@ -49,7 +49,6 @@ const IGRadarStorage = (function() {
         state.whitelist       = data[SK.WHITELIST]        || {};
         state.dryRunMode      = data[SK.DRY_RUN_MODE]     || false;
         state.undoQueue       = data[SK.UNDO_QUEUE]       || [];
-        state.rateLimitUntil  = data[SK.RATE_LIMIT_UNTIL] || null;
         state.isPremium       = data[SK.IS_PREMIUM]       || false;
         state.licenseKey      = data[SK.LICENSE_KEY]      || null;
         state.licenseEmail    = data[SK.LICENSE_EMAIL]    || null;
@@ -113,36 +112,47 @@ const IGRadarStorage = (function() {
         await IGRadarAccountStorage.set({ [SK.UNFOLLOW_HISTORY]: trimmed });
     }
 
-    /**
-     * Saves the epoch timestamp at which the rate limit expires.
-     * @param {number} timestamp - ms since epoch
-     */
-    async function setRateLimitUntil(timestamp) {
-        await IGRadarAccountStorage.set({ [SK.RATE_LIMIT_UNTIL]: timestamp });
+    async function getRateLimit(userId) {
+        const data = await IGRadarAccountStorage.get(SK.RATE_LIMIT_UNTIL, userId);
+        const limit = data[SK.RATE_LIMIT_UNTIL];
+        return typeof limit === 'number' ? { until: limit } : limit || null;
     }
 
-    /** Clears the stored rate-limit expiry (called on auto-resume). */
-    async function clearRateLimit() {
-        await IGRadarAccountStorage.set({ [SK.RATE_LIMIT_UNTIL]: null });
+    async function saveRateLimit(details, userId) {
+        await IGRadarAccountStorage.set({ [SK.RATE_LIMIT_UNTIL]: details }, userId);
     }
 
-    async function getRunCheckpoint() {
-        const data = await IGRadarAccountStorage.get([SK.RUN_CHECKPOINT]);
-        return data[SK.RUN_CHECKPOINT] || null;
+    async function getRunCheckpoint(scanOnly = false, userId) {
+        const key = scanOnly ? SK.SCAN_CHECKPOINT : SK.RUN_CHECKPOINT;
+        const data = await IGRadarAccountStorage.get(key, userId);
+        return data[key] || null;
     }
 
-    function saveRunCheckpoint(checkpoint) {
+    function saveRunCheckpoint(checkpoint, scanOnly = false) {
+        const key = scanOnly ? SK.SCAN_CHECKPOINT : SK.RUN_CHECKPOINT;
+        const userId = checkpoint.userId;
         runCheckpointQueue = runCheckpointQueue.catch(err => {
             console.warn('[IGRadar] Previous checkpoint write failed:', err);
         }).then(() => IGRadarAccountStorage.set({
-            [SK.RUN_CHECKPOINT]: { ...checkpoint, updatedAt: Date.now() }
-        }));
+            [key]: { ...checkpoint, updatedAt: Date.now() }
+        }, userId));
         return runCheckpointQueue;
     }
 
-    async function clearRunCheckpoint() {
+    async function clearRunCheckpoint(scanOnly = false, userId = IGRadarAccountStorage.getScope()) {
         await runCheckpointQueue.catch(() => {});
-        await IGRadarAccountStorage.remove(SK.RUN_CHECKPOINT);
+        await IGRadarAccountStorage.remove(scanOnly ? SK.SCAN_CHECKPOINT : SK.RUN_CHECKPOINT, userId);
+    }
+
+    async function saveScanSnapshot(candidates, userId) {
+        await IGRadarAccountStorage.set({
+            [SK.SCAN_SNAPSHOT]: { candidates, completedAt: Date.now() }
+        }, userId);
+    }
+
+    async function getWhitelist(userId) {
+        const data = await IGRadarAccountStorage.get(SK.WHITELIST, userId);
+        return data[SK.WHITELIST] || {};
     }
 
     async function getRunActivity() {
@@ -221,11 +231,13 @@ const IGRadarStorage = (function() {
         saveSessionProgress,
         updateDailyStats,
         addToHistory,
-        setRateLimitUntil,
-        clearRateLimit,
+        getRateLimit,
+        saveRateLimit,
         getRunCheckpoint,
         saveRunCheckpoint,
         clearRunCheckpoint,
+        saveScanSnapshot,
+        getWhitelist,
         getRunActivity,
         addRunActivity,
         clearRunActivity,

@@ -16,13 +16,16 @@
      * service worker to the correct UI handler.
      * @param {Object} message
      */
-    function handleMessage(message) {
+    let currentTabId = null;
+    let receivedStatus = false;
+
+    function handleMessage(message, sender) {
+        if (sender?.tab && sender.tab.id !== currentTabId) return;
+        if (message.userId && message.userId !== IGRadarAccountStorage.getScope()) return;
         switch (message.type) {
             case Constants.MESSAGE_TYPES.STATUS_UPDATE:
+                receivedStatus = true;
                 IGRadarUI.handleStatusUpdate(message);
-                break;
-            case Constants.MESSAGE_TYPES.RATE_LIMIT_HIT:
-                IGRadarUI.handleRateLimitMessage(message.data);
                 break;
             case Constants.MESSAGE_TYPES.USER_PROCESSED:
                 IGRadarUI.addUserToList(
@@ -60,49 +63,10 @@
         return { isPremium, email, licenseKey };
     }
 
-    // ─── INIT ─────────────────────────────────────────────────────────────────
-
-    async function init() {
-        IGRadarUI.cacheElements();
-        await IGRadarUI.loadTheme();
-        await I18n.init();
-
-        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-        IGRadarEvents.setCurrentTab(tab);
-
-        const isOnInstagram = tab && tab.url && tab.url.includes('instagram.com');
-
-        if (!isOnInstagram) {
-            IGRadarUI.updateStatus('error', `❌ ${I18n.t('messages.notOnInstagram')}`);
-            IGRadarUI.el.startBtn.disabled = true;
-        }
-
-        let statusResponse = null;
+    async function syncPremiumStatus(tab, isOnInstagram) {
+        const premiumState = await loadPremiumStatus();
+        await IGRadarUI.loadStats();
         if (isOnInstagram) {
-            try {
-                statusResponse = await chrome.tabs.sendMessage(tab.id, {
-                    action: Constants.ACTIONS.GET_STATUS
-                });
-                if (statusResponse && statusResponse.userId) {
-                    IGRadarAccountStorage.setScope(statusResponse.userId);
-                    await IGRadarAccountStorage.migrateLegacy();
-                }
-            } catch (_) {}
-        }
-
-        chrome.runtime.onMessage.addListener(handleMessage);
-
-        const loaded = await Promise.all([
-            IGRadarUI.loadStats(),
-            IGRadarUI.loadKeywords(),
-            IGRadarUI.loadWhitelist(),
-            IGRadarUI.loadDryRunMode(),
-            IGRadarUI.loadUndoQueue(),
-            IGRadarUI.loadProcessedUsers(),
-            loadPremiumStatus()
-        ]);
-        const premiumState = loaded[6];
-        if (isOnInstagram && premiumState) {
             try {
                 await chrome.tabs.sendMessage(tab.id, {
                     action: Constants.ACTIONS.UPDATE_LICENSE,
@@ -112,27 +76,66 @@
                 });
             } catch (_) {}
         }
+    }
 
-        const savedTab = await IGRadarAccountStorage.get([Constants.STORAGE_KEYS.POPUP_ACTIVE_TAB]);
-        const lastTab  = savedTab[Constants.STORAGE_KEYS.POPUP_ACTIVE_TAB];
-        if (lastTab && Constants.UI.POPUP_TAB_IDS.includes(lastTab)) {
-            IGRadarUI.switchTab(lastTab);
+    // ─── INIT ─────────────────────────────────────────────────────────────────
+
+    async function init() {
+        IGRadarUI.cacheElements();
+        await IGRadarUI.loadTheme();
+        await I18n.init();
+
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        currentTabId = tab?.id;
+        IGRadarEvents.setCurrentTab(tab);
+
+        const isOnInstagram = !!tab?.url?.startsWith('https://www.instagram.com/');
+
+        if (!isOnInstagram) {
+            IGRadarUI.updateStatus('ready', I18n.t('scan.openInstagramHint'));
         }
+
+        let statusResponse = null;
+        if (isOnInstagram) {
+            try {
+                statusResponse = await chrome.tabs.sendMessage(tab.id, {
+                    action: Constants.ACTIONS.GET_STATUS
+                });
+                if (statusResponse?.success && statusResponse.userId) {
+                    IGRadarAccountStorage.setScope(statusResponse.userId);
+                    await IGRadarAccountStorage.migrateLegacy();
+                }
+            } catch (_) {}
+        }
+
+        chrome.runtime.onMessage.addListener(handleMessage);
+
+        await Promise.all([
+            IGRadarUI.loadStats(),
+            IGRadarUI.loadKeywords(),
+            IGRadarUI.loadWhitelist(),
+            IGRadarUI.loadUndoQueue(),
+            IGRadarUI.loadProcessedUsers(),
+            IGRadarUI.loadScanResults().catch(console.error)
+        ]);
 
         IGRadarEvents.setup();
 
-        if (isOnInstagram) {
-            if (statusResponse) {
+        if (isOnInstagram && !receivedStatus) {
+            if (statusResponse?.success && statusResponse.userId) {
                 if (statusResponse.statusData) {
                     IGRadarUI.handleStatusUpdate(statusResponse.statusData);
                 }
                 const isRateLimited = statusResponse.statusData &&
                     statusResponse.statusData.status === Constants.STATUS.RATE_LIMIT;
-                IGRadarUI.setRunning(!!statusResponse.isRunning && !isRateLimited);
+                IGRadarUI.setRunning(!!statusResponse.isRunning && !isRateLimited, statusResponse.statusData?.scanOnly);
             } else {
-                IGRadarUI.updateStatus('ready', `⚠️ ${I18n.t('status.ready')}`);
+                const key = statusResponse?.success ? 'status.authRequired' : 'scan.connectionUnavailable';
+                IGRadarUI.updateStatus('error', `⚠️ ${I18n.t(key)}`);
             }
         }
+        IGRadarUI.setInstagramTab(isOnInstagram);
+        syncPremiumStatus(tab, isOnInstagram).catch(console.error);
     }
 
     document.addEventListener('DOMContentLoaded', init);

@@ -68,6 +68,8 @@ test('real storage modules isolate operational data and share license state', as
     });
     await contentStorage.saveWatchList([{ username: 'a-watch' }]);
     await contentStorage.saveRunCheckpoint({ version: 1, userId: 'account-a' });
+    await contentStorage.saveRunCheckpoint({ phase: 'following', userId: 'account-a' }, true);
+    await contentStorage.saveScanSnapshot([{ username: 'candidate' }], 'account-a');
     await contentStorage.addRunActivity({ username: 'a-processed', action: 'dry-run' });
 
     accountStorage.setScope('account-b');
@@ -81,6 +83,8 @@ test('real storage modules isolate operational data and share license state', as
     assert.equal(stateB.isPremium, true);
     assert.equal(JSON.stringify(await contentStorage.getWatchList()), '[]');
     assert.equal(await contentStorage.getRunCheckpoint(), null);
+    assert.equal(await contentStorage.getRunCheckpoint(true), null);
+    assert.equal((await accountStorage.get(SK.SCAN_SNAPSHOT))[SK.SCAN_SNAPSHOT], undefined);
     assert.equal(JSON.stringify(await contentStorage.getRunActivity()), '[]');
 
     accountStorage.setScope('account-a');
@@ -93,6 +97,8 @@ test('real storage modules isolate operational data and share license state', as
     assert.equal(JSON.stringify(stateA.undoQueue), JSON.stringify([{ id: '1', username: 'a-user' }]));
     assert.equal(JSON.stringify(await contentStorage.getWatchList()), JSON.stringify([{ username: 'a-watch' }]));
     assert.equal((await contentStorage.getRunCheckpoint()).userId, 'account-a');
+    assert.equal((await contentStorage.getRunCheckpoint(true)).phase, 'following');
+    assert.equal((await accountStorage.get(SK.SCAN_SNAPSHOT))[SK.SCAN_SNAPSHOT].candidates[0].username, 'candidate');
     assert.equal((await contentStorage.getRunActivity())[0].username, 'a-processed');
 });
 

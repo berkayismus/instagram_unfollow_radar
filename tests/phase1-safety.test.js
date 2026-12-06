@@ -42,7 +42,6 @@ function loadAutomation({ api, storage, runtimeMessages = [] }) {
             USER_ACTIONS: { DRY_RUN: 'dry-run', UNFOLLOWED: 'unfollowed' }
         },
         IGRadarAPI: resolvedApi,
-        IGRadarFilters: { shouldSkipUser: () => ({ skip: false }) },
         IGRadarStorage: {
             getRunCheckpoint: async () => null,
             saveRunCheckpoint: async () => {},
@@ -50,6 +49,7 @@ function loadAutomation({ api, storage, runtimeMessages = [] }) {
             setRateLimitUntil: async () => {},
             clearRateLimit: async () => {},
             addRunActivity: async () => {},
+            getWhitelist: async () => ({}),
             saveApiDiagnostic: async () => {},
             ...storage
         },
@@ -62,8 +62,9 @@ function loadAutomation({ api, storage, runtimeMessages = [] }) {
         }
     });
 
-    const source = fs.readFileSync(path.join(root, 'src/content/automation.js'), 'utf8');
-    vm.runInContext(source, context);
+    for (const file of ['src/content/filters.js', 'src/content/automation.js']) {
+        vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context);
+    }
     return vm.runInContext('IGRadarAutomation', context);
 }
 
@@ -123,18 +124,15 @@ test('incomplete follower scan fails closed before following users are processed
     });
 });
 
-test('dry-run previews do not consume the real action quota or unfollow statistics', async () => {
+test('dry-run previews send no requests and do not consume the real action quota', async () => {
     let dailyStatsCalls = 0;
     let sessionSaveCalls = 0;
     const activity = [];
     const automation = loadAutomation({
         api: {
             getCurrentUserId: () => 'self',
-            fetchFollowersPage: async () => ({ users: [], nextCursor: null }),
-            fetchFollowingPage: async () => ({
-                users: [{ id: '1', username: 'previewed_user' }],
-                nextCursor: null
-            }),
+            fetchFollowersPage: async () => assert.fail('dry-run called followers'),
+            fetchFollowingPage: async () => assert.fail('dry-run called following'),
             unfollowUser: async () => {
                 throw new Error('dry-run must not call unfollowUser');
             }
@@ -153,13 +151,10 @@ test('dry-run previews do not consume the real action quota or unfollow statisti
 
     await automation.mainLoop(state, () => {});
 
-    assert.equal(state.previewCount, 1);
     assert.equal(state.sessionCount, 10);
     assert.equal(dailyStatsCalls, 0);
     assert.equal(sessionSaveCalls, 0);
-    assert.equal(activity.length, 1);
-    assert.equal(activity[0].username, 'previewed_user');
-    assert.equal(activity[0].action, 'dry-run');
+    assert.equal(activity.length, 0);
 });
 
 test('an Instagram account change stops automation before the unfollow request', async () => {
@@ -200,7 +195,7 @@ test('an Instagram account change stops automation before the unfollow request',
     assert.deepEqual(statuses.at(-1), { status: 'error', message: 'account_changed' });
 });
 
-test('a rate-limited unfollow remains queued and is retried after cooldown', async () => {
+test('a rate-limited unfollow stays queued until a manual restart', async () => {
     let unfollowCalls = 0;
     const savedCheckpoints = [];
     const automation = loadAutomation({
@@ -231,11 +226,62 @@ test('a rate-limited unfollow remains queued and is retried after cooldown', asy
 
     await automation.mainLoop(state, () => {});
 
-    assert.equal(unfollowCalls, 2);
-    assert.equal(state.sessionCount, 1);
-    assert.ok(savedCheckpoints.some(checkpoint =>
-        checkpoint.unfollowQueue?.[0]?.username === 'retry_me'
-    ));
+    assert.equal(unfollowCalls, 1);
+    assert.equal(state.sessionCount, 0);
+    assert.equal(state.isRunning, false);
+    assert.equal(savedCheckpoints.at(-1).requiresManualResume, true);
+    assert.equal(savedCheckpoints.at(-1).unfollowQueue[0].username, 'retry_me');
+});
+
+test('a read-only refresh resumes at the saved page and only publishes a complete snapshot', async () => {
+    const cursors = [];
+    const statuses = [];
+    const original = [{ username: 'previous' }];
+    let snapshot = original;
+    let checkpoint = null;
+    const automation = loadAutomation({
+        api: RateLimitError => ({
+            getCurrentUserId: () => 'self',
+            fetchFollowersPage: async () => ({ users: [{ id: 'friend' }], nextCursor: null }),
+            fetchFollowingPage: async (_id, cursor) => {
+                cursors.push(cursor);
+                if (!cursor) return {
+                    users: [{ id: 'one', username: 'first', full_name: 'First' }],
+                    nextCursor: 'next'
+                };
+                if (cursors.length === 2) throw new RateLimitError();
+                return {
+                    users: [{ id: 'friend', username: 'mutual' }, { id: 'two', username: 'second' }],
+                    nextCursor: null
+                };
+            },
+            unfollowUser: async () => assert.fail('read-only refresh called unfollow')
+        }),
+        storage: {
+            loadState: async state => state,
+            getRunCheckpoint: async () => checkpoint,
+            saveRunCheckpoint: async (value, scanOnly) => {
+                assert.equal(scanOnly, true);
+                checkpoint = structuredClone({ ...value, updatedAt: Date.now() });
+            },
+            clearRunCheckpoint: async () => { checkpoint = null; },
+            saveScanSnapshot: async values => { snapshot = structuredClone(values); }
+        }
+    });
+    const status = (name, extra) => statuses.push({ name, ...extra });
+    await automation.mainLoop(baseState({ scanOnly: true }), status);
+    assert.equal(snapshot, original);
+    assert.equal(statuses.at(-1).phase, 'following');
+    assert.equal(checkpoint.followingCursor, 'next');
+
+    await automation.mainLoop(baseState({ scanOnly: true, dryRunMode: true }), status);
+    assert.deepEqual(cursors, [null, 'next', 'next']);
+    assert.deepEqual(snapshot, [
+        { username: 'first', fullName: 'First' },
+        { username: 'second', fullName: '' }
+    ]);
+    assert.equal(checkpoint, null);
+    assert.equal(statuses.at(-1).name, 'completed');
 });
 
 test('a saved following checkpoint resumes its queue and next cursor', async () => {
@@ -293,6 +339,38 @@ test('a saved following checkpoint resumes its queue and next cursor', async () 
     assert.equal(checkpointCleared, true);
 });
 
+test('a newly whitelisted account is skipped even when it is already queued', async () => {
+    const runtimeMessages = [];
+    const unfollowed = [];
+    const automation = loadAutomation({
+        api: {
+            getCurrentUserId: () => 'self',
+            unfollowUser: async id => { unfollowed.push(id); return true; }
+        },
+        storage: {
+            loadState: async state => state,
+            getRunCheckpoint: async () => ({
+                version: 1, userId: 'self', dryRunMode: false, updatedAt: Date.now(),
+                phase: 'following', hasMore: false,
+                unfollowQueue: [{ id: '1', username: 'Keep_Me' }, { id: '2', username: 'eligible' }]
+            }),
+            getWhitelist: async userId => {
+                assert.equal(userId, 'self');
+                return { keep_me: { addedDate: Date.now() } };
+            },
+            saveSessionProgress: async () => {},
+            updateDailyStats: async () => {},
+            addToHistory: async () => {}
+        },
+        runtimeMessages
+    });
+    const state = baseState({ runUserId: 'self' });
+    await automation.mainLoop(state, () => {});
+    assert.deepEqual(unfollowed, ['2']);
+    assert.equal(state.sessionCount, 1);
+    assert.ok(runtimeMessages.some(({ data }) => data?.action === 'skipped:whitelist'));
+});
+
 test('classified API failures preserve the pending unfollow before stopping', async () => {
     const savedCheckpoints = [];
     const diagnostics = [];
@@ -333,13 +411,15 @@ test('classified API failures preserve the pending unfollow before stopping', as
     assert.equal(diagnostics[0].code, 'network_error');
 });
 
-function loadContent({ initialUndoQueue, refollowResult, checkpoint = null, keepRunning = false }) {
+function loadContent({
+    initialUndoQueue, refollowResult, checkpoint = null,
+    keepRunning = false, dryRunMode = false, rateLimit = null, scanCheckpoint = null
+}) {
     let listener;
     let automationCalls = 0;
     let emitLateStatus = null;
     let checkpointClearCalls = 0;
     let activityClearCalls = 0;
-    let rateLimitClearCalls = 0;
     const storageWrites = [];
     const runtimeMessages = [];
     const context = vm.createContext({
@@ -367,7 +447,7 @@ function loadContent({ initialUndoQueue, refollowResult, checkpoint = null, keep
             MESSAGE_TYPES: { STATUS_UPDATE: 'STATUS_UPDATE' },
             STATUS: {
                 READY: 'ready', STOPPED: 'stopped', IDLE: 'idle', ERROR: 'error',
-                SCANNING: 'scanning'
+                SCANNING: 'scanning', RATE_LIMIT: 'rate_limit'
             },
             STORAGE_KEYS: {
                 UNDO_QUEUE: 'undoQueue',
@@ -397,15 +477,17 @@ function loadContent({ initialUndoQueue, refollowResult, checkpoint = null, keep
         IGRadarAccountStorage: {
             setScope: () => {},
             migrateLegacy: async () => false,
+            get: async () => ({ dryRun: dryRunMode }),
             set: async value => { storageWrites.push(value); }
         },
         IGRadarStorage: {
-            getRunCheckpoint: async () => checkpoint,
+            getRunCheckpoint: async (scanOnly = false) => scanOnly ? scanCheckpoint : checkpoint,
             clearRunCheckpoint: async () => { checkpointClearCalls++; },
             clearRunActivity: async () => { activityClearCalls++; },
-            clearRateLimit: async () => { rateLimitClearCalls++; },
+            getRateLimit: async () => rateLimit,
             loadState: async state => {
                 state.undoQueue = initialUndoQueue.map(item => ({ ...item }));
+                state.dryRunMode = dryRunMode;
                 return state;
             }
         },
@@ -448,8 +530,7 @@ function loadContent({ initialUndoQueue, refollowResult, checkpoint = null, keep
         emitLateStatus: () => emitLateStatus && emitLateStatus(),
         getAutomationCalls: () => automationCalls,
         getCheckpointClearCalls: () => checkpointClearCalls,
-        getActivityClearCalls: () => activityClearCalls,
-        getRateLimitClearCalls: () => rateLimitClearCalls
+        getActivityClearCalls: () => activityClearCalls
     };
 }
 
@@ -551,7 +632,50 @@ test('STOP suppresses late active status updates from in-flight work', async () 
     assert.equal(response.statusData.status, 'stopped');
     assert.equal(content.runtimeMessages.at(-1).status, 'stopped');
     assert.equal(content.getCheckpointClearCalls(), 1);
-    assert.equal(content.getRateLimitClearCalls(), 1);
+});
+
+test('opening a post-limit checkpoint does not restart it and a future Retry-After blocks refresh', async () => {
+    const content = loadContent({
+        initialUndoQueue: [],
+        rateLimit: { until: Date.now() + 60000, endpoint: 'followers', httpStatus: 429 },
+        checkpoint: {
+            version: 1, userId: 'self', dryRunMode: false, updatedAt: Date.now(),
+            phase: 'followers', requiresManualResume: true
+        }
+    });
+    assert.equal((await content.send('GET_STATUS')).statusData.status, 'rate_limit');
+    assert.equal((await content.send('START', { scanOnly: true })).error, 'rate_limit');
+    assert.equal(content.getAutomationCalls(), 0);
+    assert.equal(content.getCheckpointClearCalls(), 0);
+});
+
+test('Dry Run start uses the local preview unless refresh is explicitly requested', async () => {
+    const content = loadContent({ initialUndoQueue: [], dryRunMode: true });
+    assert.equal((await content.send('START')).localPreview, true);
+    assert.equal(content.getAutomationCalls(), 0);
+    assert.equal((await content.send('START', { scanOnly: true })).success, true);
+    assert.equal(content.getAutomationCalls(), 1);
+});
+
+test('explicitly confirmed automation can run without changing a legacy Dry Run preference', async () => {
+    const content = loadContent({ initialUndoQueue: [], dryRunMode: true });
+    const result = await content.send('START', { confirmedUnfollow: true });
+    assert.equal(result.success, true);
+    assert.equal(content.getAutomationCalls(), 1);
+    assert.equal(content.storageWrites.length, 0);
+});
+
+test('a returning popup can identify a resumable scan independently of the action queue', async () => {
+    const content = loadContent({
+        initialUndoQueue: [],
+        scanCheckpoint: {
+            version: 1, userId: 'self', updatedAt: Date.now(), phase: 'following'
+        }
+    });
+    const response = await content.send('GET_STATUS');
+    assert.equal(response.statusData.scanPaused, true);
+    assert.equal(response.isRunning, false);
+    assert.equal(content.getAutomationCalls(), 0);
 });
 
 test('statistics reset does not reset the protected daily quota window', () => {

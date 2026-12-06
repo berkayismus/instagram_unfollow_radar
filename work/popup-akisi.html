@@ -1,0 +1,335 @@
+<div id="radar-popup-preview">
+    <div class="radar-preview-controls">
+        <label for="radar-preview-state">Ekranı önizle</label>
+        <select id="radar-preview-state" class="cursor-interaction">
+            <option value="initial">İlk kullanım</option>
+            <option value="results">Kayıtlı sonuçlar</option>
+            <option value="paused">Hız sınırı</option>
+        </select>
+    </div>
+    <div class="radar-stage viz-dotted-background">
+        <section class="radar-popup" aria-label="Instagram Unfollow Radar">
+            <header class="radar-brand">
+                <span class="radar-icon"><i data-lucide="radar" aria-hidden="true"></i></span>
+                <span>Instagram Unfollow Radar</span>
+            </header>
+            <ul class="radar-nav" aria-label="Eklenti bölümleri">
+                <li aria-current="page">Sonuçlar</li>
+                <li>Filtreler</li>
+                <li>İzleme</li>
+                <li>Geçmiş</li>
+                <li>Premium</li>
+            </ul>
+            <div class="radar-content">
+                <h2>Geri takip etmeyenler</h2>
+                <div data-screen="initial">
+                    <p class="radar-caption">Tarama, takipçi ve takip edilen listelerini karşılaştırır. Takip durumun aynı kalır.</p>
+                    <button class="radar-primary cursor-interaction" type="button" data-action="scan">Listeyi tara</button>
+                </div>
+                <div data-screen="scanning" hidden>
+                    <p class="radar-caption" role="status">Takipçi listesi okunuyor…</p>
+                    <button class="radar-secondary cursor-interaction" type="button" data-action="stop">Taramayı durdur</button>
+                </div>
+                <div data-screen="saved" hidden>
+                    <div class="radar-result-heading">
+                        <div>
+                            <strong>3 hesap</strong>
+                            <p class="radar-caption">Son tarama bugün 14:26</p>
+                        </div>
+                        <button class="radar-secondary cursor-interaction" type="button" data-action="scan">Listeyi yenile</button>
+                    </div>
+                    <aside class="radar-pause" data-part="pause" hidden>
+                        <strong>Tarama duraklatıldı</strong>
+                        <p>Instagram, takip edilenler okunurken istekleri sınırladı. Kaldığın yer kaydedildi.</p>
+                        <p data-part="clock">Yeniden denemeye 0:12</p>
+                    </aside>
+                    <ul class="radar-users" aria-label="Örnek sonuçlar">
+                        <li><span aria-hidden="true">D</span>@deniz.ornek</li>
+                        <li><span aria-hidden="true">M</span>@mert.ornek</li>
+                        <li><span aria-hidden="true">S</span>@selin.ornek</li>
+                    </ul>
+                    <details data-part="options">
+                        <summary class="cursor-interaction">Otomatik takipten çıkma</summary>
+                        <p class="radar-caption">Instagram’daki güncel listeye ve filtrelerine göre çalışır.</p>
+                        <button class="radar-secondary cursor-interaction" type="button" data-action="review">Takipten çıkmayı başlat</button>
+                    </details>
+                    <section data-part="confirm" class="radar-confirm" aria-label="Takipten çıkma onayı" hidden>
+                        <strong>Otomatik takipten çıkma başlasın mı?</strong>
+                        <p class="radar-caption">Onayladığında Instagram’daki takip durumun değişebilir.</p>
+                        <div>
+                            <button class="radar-secondary cursor-interaction" type="button" data-action="cancel">Vazgeç</button>
+                            <button class="radar-destructive cursor-interaction" type="button" data-action="confirm">Onayla ve başlat</button>
+                        </div>
+                    </section>
+                    <p class="radar-caption" data-part="notice" role="status" hidden>Onay verildiğinde takipten çıkma işlemi burada başlar.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+<style>
+    #radar-popup-preview {
+        --radar-paper: light-dark(#fffdfd, #211b21);
+        --radar-text: light-dark(#26202a, #f8eff6);
+        --radar-muted: light-dark(#675c6a, #cbbccc);
+        --radar-line: light-dark(#e9e0e7, #493b48);
+        --radar-wash: light-dark(#f7edf5, #392737);
+        --radar-accent: light-dark(#a42370, #ef9acb);
+        --radar-warning: light-dark(#fff1d9, #392a1a);
+        --radar-warning-ink: light-dark(#634115, #f8dba6);
+        --radar-danger: light-dark(#a3254c, #f199b1);
+        --radar-action-ink: light-dark(#ffffff, #281222);
+        font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--radar-text);
+    }
+    #radar-popup-preview *, #radar-popup-preview *::before { box-sizing: border-box; }
+    #radar-popup-preview [hidden] { display: none !important; }
+    #radar-popup-preview .radar-preview-controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+    #radar-popup-preview select {
+        min-height: 36px;
+        max-width: 100%;
+        padding: 5px 9px;
+        font: inherit;
+        color: var(--radar-text);
+        background: var(--radar-paper);
+        border: 1px solid var(--radar-line);
+        border-radius: 7px;
+    }
+    #radar-popup-preview .radar-stage { display: grid; justify-items: center; padding: 24px 6px; }
+    #radar-popup-preview .radar-popup {
+        width: min(100%, 408px);
+        border: 1px solid var(--radar-line);
+        border-top: 3px solid var(--radar-accent);
+        border-radius: 16px;
+        background: var(--radar-paper);
+        box-shadow: 0 10px 30px light-dark(#24152414, #0005);
+    }
+    #radar-popup-preview .radar-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 15px 18px 11px;
+        font-weight: 700;
+        letter-spacing: -.02em;
+    }
+    #radar-popup-preview .radar-icon {
+        display: grid;
+        place-items: center;
+        width: 33px;
+        height: 33px;
+        border-radius: 9px;
+        color: var(--radar-accent);
+        background: var(--radar-wash);
+    }
+    #radar-popup-preview .radar-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 12px;
+        list-style: none;
+        margin: 0;
+        padding: 0 18px;
+        border-bottom: 1px solid var(--radar-line);
+        color: var(--radar-muted);
+        font-size: 12px;
+    }
+    #radar-popup-preview .radar-nav li { padding: 7px 0 9px; }
+    #radar-popup-preview .radar-nav [aria-current] {
+        color: var(--radar-accent);
+        box-shadow: inset 0 -2px var(--radar-accent);
+        font-weight: 700;
+    }
+    #radar-popup-preview .radar-content { display: grid; gap: 10px; padding: 18px; }
+    #radar-popup-preview h2 {
+        margin: 0;
+        font-size: 21px;
+        line-height: 1.2;
+        font-weight: 700;
+        letter-spacing: -.035em;
+        color: var(--radar-text);
+    }
+    #radar-popup-preview p { margin: 0; }
+    #radar-popup-preview .radar-caption { font-size: 13px; color: var(--radar-muted); }
+    #radar-popup-preview button {
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        font: inherit;
+        font-weight: 650;
+    }
+    #radar-popup-preview button:disabled { opacity: .52; cursor: not-allowed; }
+    #radar-popup-preview .radar-primary {
+        width: 100%;
+        margin-top: 16px;
+        color: var(--radar-action-ink);
+        background: var(--radar-accent);
+    }
+    #radar-popup-preview .radar-secondary {
+        color: var(--radar-accent);
+        background: var(--radar-paper);
+        border-color: var(--radar-line);
+    }
+    #radar-popup-preview [data-screen="scanning"] button { margin-top: 14px; }
+    #radar-popup-preview .radar-result-heading,
+    #radar-popup-preview .radar-confirm > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    #radar-popup-preview .radar-pause {
+        display: grid;
+        gap: 4px;
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 8px;
+        background: var(--radar-warning);
+        color: var(--radar-warning-ink);
+        font-size: 13px;
+    }
+    #radar-popup-preview [data-part="clock"] { font-weight: 650; }
+    #radar-popup-preview .radar-users { list-style: none; margin: 12px 0 0; padding: 0; }
+    #radar-popup-preview .radar-users li {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 43px;
+        padding: 5px 0;
+        border-top: 1px solid var(--radar-line);
+        overflow-wrap: anywhere;
+    }
+    #radar-popup-preview .radar-users li span {
+        display: grid;
+        place-items: center;
+        width: 29px;
+        height: 29px;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        background: var(--radar-wash);
+        color: var(--radar-accent);
+        font-size: 12px;
+        font-weight: 700;
+    }
+    #radar-popup-preview details { border-top: 1px solid var(--radar-line); }
+    #radar-popup-preview summary { min-height: 44px; padding: 12px 0; color: var(--radar-muted); }
+    #radar-popup-preview details button { margin: 8px 0; }
+    #radar-popup-preview .radar-confirm {
+        display: grid;
+        gap: 8px;
+        padding: 10px;
+        border-radius: 8px;
+        background: var(--radar-wash);
+    }
+    #radar-popup-preview .radar-destructive {
+        background: var(--radar-danger);
+        color: var(--radar-action-ink);
+    }
+</style>
+<script>
+    (() => {
+        const root = document.getElementById('radar-popup-preview');
+        const selector = root.querySelector('select');
+        const screen = name => root.querySelector('[data-screen="' + name + '"]');
+        const part = name => root.querySelector('[data-part="' + name + '"]');
+        const action = name => root.querySelector('[data-action="' + name + '"]');
+        const refresh = screen('saved').querySelector('[data-action="scan"]');
+        const options = part('options');
+        const confirmPanel = part('confirm');
+        let deadline = 0;
+        let pauseTimer;
+        let scanTimer;
+        let activeState = 'initial';
+        let previousScreen = 'initial';
+        let scenario = 'initial';
+        const states = ['initial', 'results', 'paused'];
+
+        function updateWait() {
+            const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+            refresh.disabled = seconds > 0;
+            options.querySelector('button').disabled = seconds > 0;
+            part('clock').textContent = seconds
+                ? 'Yeniden denemeye 0:' + String(seconds).padStart(2, '0')
+                : 'Taramaya kaldığın yerden devam edebilirsin.';
+            if (!seconds) clearInterval(pauseTimer);
+        }
+
+        function show(state) {
+            activeState = state;
+            clearTimeout(scanTimer);
+            clearInterval(pauseTimer);
+            screen('initial').hidden = state !== 'initial';
+            screen('scanning').hidden = state !== 'scanning';
+            const updating = state === 'scanning' && previousScreen !== 'initial';
+            screen('saved').hidden = !updating && !['results', 'paused'].includes(state);
+            part('pause').hidden = state !== 'paused';
+            part('notice').hidden = true;
+            confirmPanel.hidden = true;
+            options.open = false;
+            refresh.textContent = state === 'paused' ? 'Taramaya devam et' : 'Listeyi yenile';
+            refresh.disabled = updating;
+            options.querySelector('button').disabled = updating;
+            if (states.includes(state)) selector.value = state;
+            if (state === 'paused') {
+                deadline = Date.now() + 12000;
+                updateWait();
+                pauseTimer = setInterval(updateWait, 500);
+            }
+        }
+
+        function saveScenario(state) {
+            scenario = state;
+            show(state);
+            window.openai?.setWidgetState?.({ privateContent: { scenario } })?.catch(() => {});
+        }
+
+        function restore(widgetState) {
+            const stored = widgetState?.privateContent?.scenario;
+            scenario = states.includes(stored) ? stored : 'initial';
+            show(scenario);
+        }
+
+        selector.addEventListener('change', () => saveScenario(selector.value));
+        root.addEventListener('click', event => {
+            const button = event.target.closest('button[data-action]');
+            if (!button || button.disabled) return;
+            switch (button.dataset.action) {
+                case 'scan': {
+                    previousScreen = activeState === 'initial' ? 'initial' : 'results';
+                    show('scanning');
+                    action('stop').focus();
+                    scanTimer = setTimeout(() => {
+                        saveScenario('results');
+                        refresh.focus();
+                    }, 1100);
+                    break;
+                }
+                case 'stop':
+                    show(previousScreen);
+                    (activeState === 'initial' ? action('scan') : refresh).focus();
+                    break;
+                case 'review':
+                    confirmPanel.hidden = false;
+                    part('notice').hidden = true;
+                    action('cancel').focus();
+                    break;
+                case 'cancel':
+                case 'confirm':
+                    confirmPanel.hidden = true;
+                    part('notice').hidden = button.dataset.action !== 'confirm';
+                    action('review').focus();
+                    break;
+            }
+        });
+        window.addEventListener('openai:set_globals', event => {
+            if (event.detail?.globals?.widgetState) restore(event.detail.globals.widgetState);
+        });
+        restore(window.openai?.widgetState);
+    })();
+</script>
