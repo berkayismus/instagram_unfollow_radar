@@ -18,6 +18,14 @@ const IGRadarUI = (function() {
     const el = {};
     let chart             = null;
     let rateLimitInterval = null;
+    let rateLimitData = null;
+    let sessionLimitReached = false;
+    let scanResultsVersion = 0;
+    let onInstagramTab    = null;
+    let hasSnapshot       = false;
+    let hasCandidates     = false;
+    let scanPaused        = false;
+    let runningScan       = false;
     let displayedUsers    = new Set();
     let _isRunning        = false;
 
@@ -35,7 +43,6 @@ const IGRadarUI = (function() {
         el.resetBtn           = document.getElementById('resetBtn');
         el.undoBtn            = document.getElementById('undoBtn');
         el.undoCount          = document.getElementById('undoCount');
-        el.dryRunMode         = document.getElementById('dryRunMode');
         el.sessionCount       = document.getElementById('sessionCount');
         el.totalCount         = document.getElementById('totalCount');
         el.lastRun            = document.getElementById('lastRun');
@@ -43,7 +50,23 @@ const IGRadarUI = (function() {
         el.statusIndicator    = document.getElementById('statusIndicator');
         el.userList           = document.getElementById('userList');
         el.rateLimitAlert     = document.getElementById('rateLimitAlert');
+        el.rateLimitText      = document.getElementById('rateLimitText');
         el.rateLimitCountdown = document.getElementById('rateLimitCountdown');
+        el.refreshScanBtn     = document.getElementById('refreshScanBtn');
+        el.refreshScanLabel   = document.getElementById('refreshScanLabel');
+        el.stopLabel          = document.getElementById('stopLabel');
+        el.scanResults        = document.getElementById('scanResults');
+        el.scanEmptyState     = document.getElementById('scanEmptyState');
+        el.scanSummary        = document.getElementById('scanSummary');
+        el.scanSummaryCount   = document.getElementById('scanSummaryCount');
+        el.scanSummaryDate    = document.getElementById('scanSummaryDate');
+        el.scanZeroResults    = document.getElementById('scanZeroResults');
+        el.scanUsers          = document.getElementById('scanUsers');
+        el.unfollowOptions    = document.getElementById('unfollowOptions');
+        el.unfollowConfirmation = document.getElementById('unfollowConfirmation');
+        el.confirmUnfollowBtn = document.getElementById('confirmUnfollowBtn');
+        el.cancelUnfollowBtn  = document.getElementById('cancelUnfollowBtn');
+        el.historyStatus      = document.getElementById('historyStatus');
         el.limitReachedAlert  = document.getElementById('limitReachedAlert');
         el.keywordInput       = document.getElementById('keywordInput');
         el.addKeywordBtn      = document.getElementById('addKeywordBtn');
@@ -117,6 +140,7 @@ const IGRadarUI = (function() {
     function switchTab(tabName) {
         el.tabBtns.forEach(btn => {
             const active = btn.dataset.tab === tabName;
+            btn.tabIndex = active ? 0 : -1;
             btn.classList.toggle('active', active);
             btn.setAttribute('aria-selected', active);
         });
@@ -129,9 +153,6 @@ const IGRadarUI = (function() {
         if (tabName === 'stats') renderChart();
         if (tabName === 'watch') loadWatchList();
 
-        if (Constants.UI.POPUP_TAB_IDS.includes(tabName)) {
-            IGRadarAccountStorage.set({ [Constants.STORAGE_KEYS.POPUP_ACTIVE_TAB]: tabName });
-        }
     }
 
     /**
@@ -159,6 +180,7 @@ const IGRadarUI = (function() {
      * @param {string} message
      */
     function updateStatus(type, message) {
+        el.statusBar.hidden = !message;
         el.statusText.textContent = message;
         el.statusIndicator.className = 'status-indicator';
         if (type === 'active')  el.statusIndicator.classList.add('active');
@@ -183,14 +205,59 @@ const IGRadarUI = (function() {
      * Toggles the running state and flips start/stop button visibility.
      * @param {boolean} running
      */
-    function setRunning(running) {
-        _isRunning             = running;
-        el.startBtn.style.display = running ? 'none'  : 'block';
-        el.stopBtn.style.display  = running ? 'block' : 'none';
+    function setRunning(running, scanOnly = runningScan) {
+        const removalWasAllowed = canRemoveWhitelist();
+        _isRunning = running;
+        runningScan = running && scanOnly;
+        if (removalWasAllowed !== canRemoveWhitelist()) {
+            for (const list of [el.scanUsers, el.whitelistList]) {
+                for (const button of list.querySelectorAll('[data-whitelist-remove]')) {
+                    updateWhitelistRemoveButton(button);
+                }
+            }
+        }
+        el.stopBtn.hidden = !running;
+        el.scanEmptyState.hidden = hasSnapshot || running;
+        if (running) setUnfollowConfirmation(false);
+        updateRunButtons();
     }
 
-    /** @returns {boolean} */
-    function isRunning() { return _isRunning; }
+    function canRemoveWhitelist() {
+        return !_isRunning || runningScan;
+    }
+
+    function updateWhitelistRemoveButton(button) {
+        button.disabled = !canRemoveWhitelist() || button.dataset.saving === 'true';
+        button.title = I18n.t(canRemoveWhitelist() ? 'scan.removeWhitelist' : 'scan.removeWhitelistAfterRun');
+    }
+
+    function updateRunButtons() {
+        const waiting = rateLimitData?.until > Date.now();
+        const canUnfollow = hasCandidates && IGRadarAccountStorage.getScope() &&
+            !waiting && !sessionLimitReached && !_isRunning;
+        el.startBtn.disabled = !canUnfollow;
+        el.confirmUnfollowBtn.disabled = !canUnfollow;
+        el.refreshScanBtn.disabled = onInstagramTab === null || waiting || _isRunning;
+        el.refreshScanBtn.hidden = _isRunning && !hasSnapshot;
+        el.refreshScanBtn.classList.toggle('btn-primary', !hasSnapshot);
+        el.refreshScanBtn.classList.toggle('btn-outline', hasSnapshot);
+        const refreshKey = onInstagramTab === false ? 'scan.openInstagram'
+            : scanPaused ? 'scan.resume'
+            : hasSnapshot ? 'scan.refresh' : 'scan.start';
+        el.refreshScanLabel.textContent = I18n.t(refreshKey);
+        el.stopLabel.textContent = I18n.t(runningScan ? 'scan.stop' : 'buttons.stop');
+    }
+
+    function setInstagramTab(available) {
+        onInstagramTab = available;
+        updateRunButtons();
+    }
+
+    function setUnfollowConfirmation(visible, focus = false) {
+        el.unfollowConfirmation.hidden = !visible;
+        el.startBtn.hidden = visible;
+        if (focus) (visible ? el.cancelUnfollowBtn : el.startBtn).focus();
+    }
 
     // ─── DATA LOADERS ─────────────────────────────────────────────────────────
 
@@ -212,13 +279,14 @@ const IGRadarUI = (function() {
 
         el.sessionCount.textContent = `${sc}/${limit}`;
         el.totalCount.textContent   = tu;
-        if (lr) el.lastRun.textContent = new Date(lr).toLocaleString();
+        el.lastRun.textContent = lr ? new Date(lr).toLocaleString(I18n.getLocale()) : '—';
 
         el.sessionProgress.parentElement.setAttribute('aria-valuemax', limit);
         const pct = Math.min((sc / limit) * 100, 100);
         el.sessionProgress.style.width = `${pct}%`;
         el.sessionProgress.parentElement.setAttribute('aria-valuenow', sc);
 
+        sessionLimitReached = false;
         if (sc >= limit) {
             const sessionStart = data[Constants.STORAGE_KEYS.SESSION_START] || Date.now();
             const timeLeft     = Constants.TIMING.SESSION_DURATION - (Date.now() - sessionStart);
@@ -227,9 +295,11 @@ const IGRadarUI = (function() {
                 if (el.limitUpgradeHint && !isPremium) {
                     el.limitUpgradeHint.style.display = 'block';
                 }
-                el.startBtn.disabled = true;
+                sessionLimitReached = true;
             }
         }
+        el.limitReachedAlert.style.display = sessionLimitReached ? 'block' : 'none';
+        updateRunButtons();
     }
 
     async function loadKeywords() {
@@ -247,9 +317,75 @@ const IGRadarUI = (function() {
         applyTheme(data[Constants.STORAGE_KEYS.THEME] || Constants.THEMES.LIGHT);
     }
 
-    async function loadDryRunMode() {
-        const data = await IGRadarAccountStorage.get([Constants.STORAGE_KEYS.DRY_RUN_MODE]);
-        el.dryRunMode.checked = data[Constants.STORAGE_KEYS.DRY_RUN_MODE] || false;
+    async function loadScanResults({ focusUsername } = {}) {
+        const version = ++scanResultsVersion;
+        const { SCAN_SNAPSHOT, WHITELIST, KEYWORDS } = Constants.STORAGE_KEYS;
+        const data = await IGRadarAccountStorage.get([SCAN_SNAPSHOT, WHITELIST, KEYWORDS]);
+        if (version !== scanResultsVersion) return;
+        const snapshot = data[SCAN_SNAPSHOT];
+        const whitelist = data[WHITELIST] || {};
+        const candidates = (snapshot?.candidates || []).filter(({ username, fullName }) =>
+            !IGRadarFilters.shouldSkipUser(
+                username, `${username} ${fullName}`, {}, data[KEYWORDS] || []
+            ).skip
+        );
+        const eligible = candidates.filter(({ username }) => !IGRadarFilters.isWhitelisted(username, whitelist)).length;
+        hasSnapshot = !!snapshot;
+        hasCandidates = eligible > 0;
+        el.scanResults.hidden = !hasSnapshot;
+        el.scanSummary.hidden = !hasSnapshot;
+        el.scanEmptyState.hidden = hasSnapshot || _isRunning;
+        el.scanZeroResults.hidden = candidates.length > 0;
+        el.scanZeroResults.textContent = I18n.t(
+            snapshot?.candidates.length ? 'scan.filteredEmpty' : 'scan.noMatches'
+        );
+        el.unfollowOptions.hidden = !hasCandidates;
+        if (!hasCandidates) setUnfollowConfirmation(false);
+        el.scanSummaryCount.textContent = snapshot ? I18n.t('scan.resultCount', { count: eligible }) : '';
+        el.scanSummaryDate.textContent = snapshot ? I18n.t('scan.lastScan', {
+            date: new Date(snapshot.completedAt).toLocaleString(I18n.getLocale(), {
+                dateStyle: 'short',
+                timeStyle: 'short'
+            })
+        }) : '';
+        const listScroll = el.scanUsers.scrollTop;
+        const users = document.createDocumentFragment();
+        let focusButton;
+        for (const { username } of candidates) {
+            const item = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = `https://www.instagram.com/${encodeURIComponent(username)}/`;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = `@${username}`;
+            const initial = createElement('span', {
+                className: 'scan-user-initial',
+                ariaHidden: 'true'
+            }, username[0]?.toLocaleUpperCase(I18n.getLocale()) || '');
+            const protectedUser = IGRadarFilters.isWhitelisted(username, whitelist);
+            const button = createElement('button', {
+                className: protectedUser ? 'scan-whitelist is-protected' : 'scan-whitelist',
+                type: 'button',
+                ariaLabel: I18n.t(protectedUser ? 'scan.removeWhitelistUser' : 'scan.whitelistUser', {
+                    username
+                })
+            }, I18n.t(protectedUser ? 'scan.whitelisted' : 'scan.addWhitelist'));
+            if (protectedUser) {
+                button.dataset.whitelistRemove = '';
+                button.append(createElement('span', { ariaHidden: 'true', className: 'scan-whitelist-remove' }, '×'));
+                updateWhitelistRemoveButton(button);
+                button.addEventListener('click', () => IGRadarEvents.handleRemoveWhitelist(username, button));
+            } else {
+                button.addEventListener('click', () => IGRadarEvents.handleAddToWhitelistFromList(username, button));
+            }
+            item.append(initial, link, button);
+            users.append(item);
+            if (username === focusUsername) focusButton = button;
+        }
+        el.scanUsers.replaceChildren(users);
+        el.scanUsers.scrollTop = listScroll;
+        focusButton?.focus({ preventScroll: true });
+        updateRunButtons();
     }
 
     async function loadUndoQueue() {
@@ -284,8 +420,14 @@ const IGRadarUI = (function() {
         el.whitelistList.innerHTML = '';
         for (const username of Object.keys(whitelist)) {
             const li  = createElement('li');
-            const btn = createElement('button', { className: 'remove-btn', dataset: { username } }, '✕');
-            btn.addEventListener('click', () => IGRadarEvents.handleRemoveWhitelist(username));
+            const btn = createElement('button', {
+                className: 'remove-btn',
+                type: 'button',
+                dataset: { whitelistRemove: '' },
+                ariaLabel: I18n.t('scan.removeWhitelistUser', { username })
+            }, '✕');
+            updateWhitelistRemoveButton(btn);
+            btn.addEventListener('click', () => IGRadarEvents.handleRemoveWhitelist(username, btn));
             li.appendChild(createElement('span', {}, `@${username}`));
             li.appendChild(btn);
             el.whitelistList.appendChild(li);
@@ -374,8 +516,7 @@ const IGRadarUI = (function() {
 
         const data          = await IGRadarAccountStorage.get([Constants.STORAGE_KEYS.WHITELIST]);
         const whitelist     = data[Constants.STORAGE_KEYS.WHITELIST] || {};
-        const cleanName     = username.replace('@', '').toLowerCase();
-        const isWhitelisted = !!whitelist[cleanName];
+        const isWhitelisted = IGRadarFilters.isWhitelisted(username, whitelist);
         const time          = new Date(timestamp).toLocaleTimeString(
             I18n.getLocale(), { hour: '2-digit', minute: '2-digit' }
         );
@@ -454,6 +595,7 @@ const IGRadarUI = (function() {
      * @param {Object} data - the full STATUS_UPDATE message object
      */
     function handleStatusUpdate(data) {
+        if (typeof data.scanPaused === 'boolean') scanPaused = data.scanPaused;
         if (data.sessionCount !== undefined) {
             IGRadarAccountStorage.get([Constants.STORAGE_KEYS.IS_PREMIUM]).then(d => {
                 const isPremium = d[Constants.STORAGE_KEYS.IS_PREMIUM] || false;
@@ -469,43 +611,41 @@ const IGRadarUI = (function() {
 
         switch (data.status) {
             case Constants.STATUS.STARTED:
-                updateStatus('active', `🔄 ${I18n.t('status.processing')}...`);
+                clearRateLimitAlert();
+                if (data.scanOnly) scanPaused = false;
+                setRunning(true, data.scanOnly);
+                updateStatus('active', I18n.t(data.scanOnly ? 'status.scanning' : 'status.processing'));
                 break;
             case Constants.STATUS.SCANNING:
+                setRunning(true, data.scanOnly);
                 if (data.phase === 'buildingFollowers') {
-                    updateStatus('active', `🔍 ${I18n.t('status.buildingFollowers')} (${data.followerCount || 0})`);
+                    updateStatus('active', I18n.t('scan.readingFollowers', { count: data.followerCount || 0 }));
                 } else {
-                    const checked = data.totalScanned != null
-                        ? ` · ${data.totalScanned} ${I18n.t('status.checked')}`
-                        : '';
-                    updateStatus('active', `🔍 ${I18n.t('status.scanning')}... (${data.queueSize || 0} ${I18n.t('aria.found')}${checked})`);
+                    updateStatus('active', I18n.t('scan.readingFollowing', { count: data.totalScanned || 0 }));
                 }
                 break;
             case Constants.STATUS.UNFOLLOWED:
-                updateStatus('active', `${data.dryRun ? '[DRY RUN] ' : ''}✓ @${data.username || 'user'}`);
+                updateStatus('active', I18n.t('scan.unfollowed', { username: data.username || '—' }));
                 break;
             case Constants.STATUS.STOPPED:
                 updateStatus('stopped', `⏸ ${I18n.t('status.stopped')}`);
                 setRunning(false);
                 break;
             case Constants.STATUS.COMPLETED:
-                updateStatus('ready', `✅ ${I18n.t('status.completed')}`);
+                updateStatus('ready', I18n.t(data.scanOnly ? 'scan.completed' : 'scan.unfollowCompleted'));
                 setRunning(false);
+                if (data.scanOnly) loadScanResults().catch(console.error);
                 break;
             case Constants.STATUS.LIMIT_REACHED:
                 updateStatus('stopped', `🚫 ${I18n.t('alerts.dailyLimitReached')}`);
                 el.limitReachedAlert.style.display = 'block';
-                el.startBtn.disabled = true;
+                sessionLimitReached = true;
                 setRunning(false);
                 break;
             case Constants.STATUS.READY:
             case Constants.STATUS.IDLE:
-                updateStatus('ready', `✓ ${I18n.t('status.ready')}`);
+                updateStatus('ready', '');
                 setRunning(false);
-                break;
-            case Constants.STATUS.RESUMED:
-                updateStatus('active', `🔄 ${I18n.t('status.processing')}...`);
-                setRunning(true);
                 break;
             case Constants.STATUS.RATE_LIMIT:
                 handleRateLimitMessage(data);
@@ -547,31 +687,45 @@ const IGRadarUI = (function() {
         loadStats();
     }
 
-    /**
-     * Displays the rate-limit alert and starts a countdown timer.
-     * @param {{ remainingMinutes: number }} data
-     */
+    function clearRateLimitAlert() {
+        clearInterval(rateLimitInterval);
+        rateLimitData = null;
+        el.rateLimitAlert.style.display = 'none';
+    }
+
+    function renderRateLimitAlert() {
+        if (!rateLimitData) return;
+        const { until, httpStatus, phase, endpoint } = rateLimitData;
+        const stage = {
+            followers: 'scan.limitedFollowers',
+            following: 'scan.limitedFollowing',
+            unfollow: 'scan.limitedUnfollow',
+            unfollow_fallback: 'scan.limitedUnfollow'
+        }[phase || endpoint] || 'alerts.rateLimitDesc';
+        el.rateLimitText.textContent = [
+            I18n.t(stage) + (httpStatus ? ` (HTTP ${httpStatus})` : ''),
+            scanPaused ? I18n.t('scan.resumeSaved') : ''
+        ].filter(Boolean).join(' ');
+        const seconds = Math.ceil((until - Date.now()) / 1000);
+        if (seconds > 0) {
+            const countdown = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+            el.rateLimitCountdown.textContent = I18n.t('scan.retryAfter', { time: countdown });
+        } else {
+            clearInterval(rateLimitInterval);
+            el.rateLimitCountdown.textContent = I18n.t('scan.manualRetry');
+        }
+        updateRunButtons();
+    }
+
     function handleRateLimitMessage(data) {
+        clearInterval(rateLimitInterval);
+        rateLimitData = data;
         el.rateLimitAlert.style.display = 'block';
-        updateStatus('stopped', `🚫 ${I18n.t('alerts.rateLimit')}`);
+        if (typeof data.scanPaused === 'boolean') scanPaused = data.scanPaused;
+        updateStatus('stopped', '');
         setRunning(false);
-
-        let remaining = data.remainingMinutes * 60;
-        if (rateLimitInterval) clearInterval(rateLimitInterval);
-
-        rateLimitInterval = setInterval(() => {
-            remaining--;
-            if (remaining <= 0) {
-                clearInterval(rateLimitInterval);
-                el.rateLimitAlert.style.display = 'none';
-                updateStatus('ready', `✓ ${I18n.t('status.ready')}`);
-                return;
-            }
-            const m = Math.floor(remaining / 60);
-            const s = remaining % 60;
-            el.rateLimitCountdown.textContent =
-                `${m}:${String(s).padStart(2, '0')} ${I18n.t('aria.rateLimitCountdown')}`;
-        }, 1000);
+        renderRateLimitAlert();
+        if (data.until > Date.now()) rateLimitInterval = setInterval(renderRateLimitAlert, 1000);
     }
 
     // ─── PREMIUM UI ───────────────────────────────────────────────────────────
@@ -836,14 +990,18 @@ const IGRadarUI = (function() {
         updateStatus,
         updateUndoButton,
         setRunning,
-        isRunning,
+        canRemoveWhitelist,
+        updateWhitelistRemoveButton,
+        setInstagramTab,
         clearUserList,
         loadProcessedUsers,
         loadStats,
         loadKeywords,
         loadWhitelist,
         loadTheme,
-        loadDryRunMode,
+        loadScanResults,
+        setUnfollowConfirmation,
+        renderRateLimitAlert,
         loadUndoQueue,
         renderKeywordList,
         renderWhitelistList,

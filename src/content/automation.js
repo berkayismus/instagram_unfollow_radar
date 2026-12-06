@@ -40,7 +40,6 @@ const IGRadarAutomation = (function() {
     function stopForAPIError(err, state, sendStatus) {
         if (!err || !err.code) return false;
         state.isRunning = false;
-        state.isPaused = false;
         const details = { message: err.code };
         if (err.endpoint) details.apiEndpoint = err.endpoint;
         if (err.reason) details.apiReason = err.reason;
@@ -69,30 +68,31 @@ const IGRadarAutomation = (function() {
         return !!checkpoint &&
             checkpoint.version === 1 &&
             String(checkpoint.userId) === String(userId) &&
-            checkpoint.dryRunMode === state.dryRunMode &&
+            (state.scanOnly || checkpoint.dryRunMode === state.dryRunMode) &&
             Date.now() - checkpoint.updatedAt <= Constants.TIMING.CHECKPOINT_MAX_AGE;
     }
 
     async function persistCheckpoint(state, changes = {}) {
-        if (!state.isRunning) return;
+        if (!state.isRunning) return false;
         state.runCheckpoint = {
             ...(state.runCheckpoint || {}),
             ...changes,
             version:      1,
             userId:       state.runUserId,
-            dryRunMode:   state.dryRunMode,
-            previewCount: state.previewCount || 0
+            dryRunMode:   state.dryRunMode
         };
         try {
-            await IGRadarStorage.saveRunCheckpoint(state.runCheckpoint);
+            await IGRadarStorage.saveRunCheckpoint(state.runCheckpoint, state.scanOnly);
+            return true;
         } catch (err) {
             console.warn('[IGRadar] Failed to persist run checkpoint:', err);
+            return false;
         }
     }
 
     async function clearCheckpoint(state) {
         state.runCheckpoint = null;
-        await IGRadarStorage.clearRunCheckpoint();
+        await IGRadarStorage.clearRunCheckpoint(state.scanOnly, state.runUserId);
     }
 
     async function publishProcessedUser(username, action) {
@@ -110,52 +110,23 @@ const IGRadarAutomation = (function() {
 
     // ─── RATE LIMIT ───────────────────────────────────────────────────────────
 
-    /**
-     * Pauses the session and waits until the persisted cool-down expires.
-     * window defined in Constants.TIMING.RATE_LIMIT_WAIT.
-     *
-     * @param {Object}   state
-     * @param {Function} sendStatus
-     */
-    async function handleRateLimit(state, sendStatus) {
-        const existingUntil  = state.rateLimitUntil && state.rateLimitUntil > Date.now()
-            ? state.rateLimitUntil
-            : null;
-        const until          = existingUntil || Date.now() + Constants.TIMING.RATE_LIMIT_WAIT;
-        state.rateLimitUntil = until;
-        state.isPaused       = true;
-
-        await IGRadarStorage.setRateLimitUntil(until);
-        if (!state.isRunning) return false;
-
-        chrome.runtime.sendMessage({
-            type: Constants.MESSAGE_TYPES.RATE_LIMIT_HIT,
-            data: { until, remainingMinutes: Constants.TIMING.RATE_LIMIT_MINUTES }
-        });
+    async function handleRateLimit(error, phase, state, sendStatus) {
+        if (!state.isRunning) return;
+        const saved = await persistCheckpoint(state, { requiresManualResume: true });
+        if (!state.isRunning) return;
+        state.isRunning = false;
         sendStatus(Constants.STATUS.RATE_LIMIT, {
-            remainingMinutes: Constants.TIMING.RATE_LIMIT_MINUTES
+            ...error.rateLimit,
+            phase,
+            ...(state.scanOnly && { scanPaused: saved }),
+            httpStatus: error.status
         });
-        await persistCheckpoint(state, { rateLimitUntil: until });
-
-        while (state.isRunning && Date.now() < until) {
-            const remaining = until - Date.now();
-            const wait = Math.min(Constants.TIMING.PAUSE_CHECK_INTERVAL, remaining);
-            await randomDelay(wait, wait);
-        }
-
-        if (!state.isRunning) return false;
-        state.rateLimitUntil = null;
-        state.isPaused       = false;
-        await IGRadarStorage.clearRateLimit();
-        await persistCheckpoint(state, { rateLimitUntil: null });
-        sendStatus(Constants.STATUS.RESUMED);
-        return true;
     }
 
     // ─── SINGLE UNFOLLOW ──────────────────────────────────────────────────────
 
     /**
-     * Executes one unfollow action (real or dry-run), updates counters,
+     * Executes one unfollow action, updates counters,
      * persists state, and broadcasts the result to the popup.
      *
      * @param {{ id: string, username: string }} user
@@ -165,13 +136,12 @@ const IGRadarAutomation = (function() {
      * @returns {Promise<boolean>} true if the action succeeded
      */
     async function processUnfollow(user, state, sendStatus, signal) {
+        const whitelist = await IGRadarStorage.getWhitelist(state.runUserId);
+        if (!state.isRunning || signal?.aborted) return false;
         assertActiveAccount(state);
-        if (state.dryRunMode) {
-            await randomDelay(Constants.TIMING.MIN_DELAY, Constants.TIMING.MAX_DELAY);
-            state.previewCount = (state.previewCount || 0) + 1;
-            sendStatus(Constants.STATUS.UNFOLLOWED, { username: user.username, dryRun: true });
-            await publishProcessedUser(user.username, Constants.USER_ACTIONS.DRY_RUN);
-            return true;
+        if (IGRadarFilters.isWhitelisted(user.username, whitelist)) {
+            await publishProcessedUser(user.username, 'skipped:whitelist');
+            return false;
         }
 
         const ok = await IGRadarAPI.unfollowUser(user.id, signal);
@@ -205,6 +175,7 @@ const IGRadarAutomation = (function() {
     async function buildFollowerSet(userId, state, sendStatus, checkpoint) {
         const canResume   = checkpoint && checkpoint.phase === 'followers';
         const followerSet = new Set(canResume ? checkpoint.followerIds || [] : []);
+        if (canResume && checkpoint.followersComplete) return followerSet;
         let cursor        = canResume ? checkpoint.followerCursor || null : null;
         const signal      = state.abortController && state.abortController.signal;
 
@@ -219,6 +190,7 @@ const IGRadarAutomation = (function() {
 
             const result = await IGRadarAPI.fetchFollowersPage(userId, cursor, signal);
             if (!result) throw new IncompleteFollowerScanError();
+            if (cursor && result.nextCursor === cursor) throw new IncompleteFollowerScanError();
             if (!state.isRunning || (signal && signal.aborted)) break;
 
             result.users.forEach(u => followerSet.add(String(u.pk || u.id)));
@@ -226,7 +198,8 @@ const IGRadarAutomation = (function() {
             await persistCheckpoint(state, {
                 phase:          'followers',
                 followerIds:    Array.from(followerSet),
-                followerCursor: cursor
+                followerCursor: cursor,
+                followersComplete: !cursor
             });
 
             if (cursor && state.isRunning) {
@@ -258,10 +231,9 @@ const IGRadarAutomation = (function() {
         const result = await IGRadarAPI.fetchFollowingPage(userId, cursor, signal);
         if (!result) return null;
         if (!state.isRunning || (signal && signal.aborted)) return null;
+        if (cursor && result.nextCursor === cursor) throw new InvalidResponseError('repeated_cursor');
 
         const { users, nextCursor } = result;
-        if (users.length === 0) return { nextCursor: null, fetched: 0 };
-
         for (const user of users) {
             if (!state.isRunning || (signal && signal.aborted)) return null;
             if (state.processedUsers.has(user.username)) continue;
@@ -269,6 +241,11 @@ const IGRadarAutomation = (function() {
 
             const pk = String(user.pk || user.id || '');
             if (followerSet.has(pk)) continue;
+
+            if (state.scanOnly) {
+                state.unfollowQueue.push({ username: user.username, fullName: user.full_name || '' });
+                continue;
+            }
 
             const displayText       = `${user.username} ${user.full_name || ''}`;
             const { skip, reason }  = IGRadarFilters.shouldSkipUser(
@@ -301,6 +278,12 @@ const IGRadarAutomation = (function() {
      */
     async function mainLoop(state, sendStatus) {
         await IGRadarStorage.loadState(state);
+        if (state.confirmedUnfollow) state.dryRunMode = false;
+        if (state.dryRunMode && !state.scanOnly) {
+            state.isRunning = false;
+            sendStatus(Constants.STATUS.STOPPED);
+            return;
+        }
         state.dailyLimit = state.isPremium
             ? Constants.LIMITS.PREMIUM_DAILY_LIMIT
             : Constants.LIMITS.FREE_DAILY_LIMIT;
@@ -320,18 +303,12 @@ const IGRadarAutomation = (function() {
             return;
         }
 
-        const storedCheckpoint = await IGRadarStorage.getRunCheckpoint();
+        const storedCheckpoint = await IGRadarStorage.getRunCheckpoint(state.scanOnly, userId);
         if (isUsableCheckpoint(storedCheckpoint, state, userId)) {
             state.runCheckpoint = storedCheckpoint;
-            state.previewCount  = storedCheckpoint.previewCount || 0;
         } else {
             state.runCheckpoint = null;
-            if (storedCheckpoint) await IGRadarStorage.clearRunCheckpoint();
-        }
-
-        if (state.rateLimitUntil && state.rateLimitUntil > Date.now()) {
-            const resumed = await handleRateLimit(state, sendStatus);
-            if (!resumed) return;
+            if (storedCheckpoint) await IGRadarStorage.clearRunCheckpoint(state.scanOnly, userId);
         }
 
         // ── Phase 1: build follower set ────────────────────────────────────────
@@ -356,8 +333,7 @@ const IGRadarAutomation = (function() {
         } catch (err) {
             if (err.name === 'AbortError') return;
             if (err instanceof RateLimitError) {
-                const resumed = await handleRateLimit(state, sendStatus);
-                if (resumed) return mainLoop(state, sendStatus);
+                await handleRateLimit(err, 'followers', state, sendStatus);
                 return;
             }
             if (err instanceof IncompleteFollowerScanError) {
@@ -396,17 +372,8 @@ const IGRadarAutomation = (function() {
 
         while (state.isRunning) {
 
-            // Pause / rate-limit check
-            if (state.isPaused) {
-                await randomDelay(
-                    Constants.TIMING.PAUSE_CHECK_INTERVAL,
-                    Constants.TIMING.PAUSE_CHECK_INTERVAL
-                );
-                continue;
-            }
-
             // Session limit guard
-            if (!state.dryRunMode && state.sessionCount >= state.dailyLimit) {
+            if (!state.scanOnly && state.sessionCount >= state.dailyLimit) {
                 state.isRunning = false;
                 await clearCheckpoint(state);
                 sendStatus(Constants.STATUS.LIMIT_REACHED);
@@ -414,7 +381,7 @@ const IGRadarAutomation = (function() {
             }
 
             // Fetch next page when queue is drained and pages remain
-            if (state.unfollowQueue.length === 0 && hasMore) {
+            if ((state.scanOnly || state.unfollowQueue.length === 0) && hasMore) {
                 try {
                     const scanResult = await scanPage(userId, cursor, followerSet, state, sendStatus, totalScanned);
                     if (!state.isRunning) return;
@@ -451,19 +418,32 @@ const IGRadarAutomation = (function() {
                         return;
                     }
                     if (err instanceof RateLimitError) {
-                        const resumed = await handleRateLimit(state, sendStatus);
-                        if (!resumed) return;
-                        continue;
+                        await handleRateLimit(err, 'following', state, sendStatus);
+                        return;
                     }
                     if (stopForAPIError(err, state, sendStatus)) return;
                     throw err;
                 }
-                await randomDelay(Constants.TIMING.MIN_DELAY, Constants.TIMING.MAX_DELAY);
+                if (!state.scanOnly || hasMore) {
+                    await randomDelay(Constants.TIMING.MIN_DELAY, Constants.TIMING.MAX_DELAY);
+                }
+            }
+
+            if (state.scanOnly) {
+                if (hasMore) continue;
+                if (!state.isRunning) return;
+                assertActiveAccount(state);
+                await IGRadarStorage.saveScanSnapshot(state.unfollowQueue, userId);
+                await clearCheckpoint(state);
+                if (!state.isRunning) return;
+                state.isRunning = false;
+                sendStatus(Constants.STATUS.COMPLETED, { scanOnly: true });
+                return;
             }
 
             // Drain queue
-            while (state.unfollowQueue.length > 0 && state.isRunning && !state.isPaused) {
-                if (!state.dryRunMode && state.sessionCount >= state.dailyLimit) break;
+            while (state.unfollowQueue.length > 0 && state.isRunning) {
+                if (state.sessionCount >= state.dailyLimit) break;
                 const user   = state.unfollowQueue.shift();
                 const signal = state.abortController && state.abortController.signal;
                 try {
@@ -480,9 +460,8 @@ const IGRadarAutomation = (function() {
                         await persistCheckpoint(state, {
                             unfollowQueue: state.unfollowQueue
                         });
-                        const resumed = await handleRateLimit(state, sendStatus);
-                        if (!resumed) return;
-                        continue;
+                        await handleRateLimit(err, 'unfollow', state, sendStatus);
+                        return;
                     }
                     if (err && err.code) {
                         state.unfollowQueue.unshift(user);

@@ -30,12 +30,9 @@ const Constants = (function () {
         TIMING: {
             MIN_DELAY:            5000,
             MAX_DELAY:            10000,
-            PAUSE_CHECK_INTERVAL: 1000,
             HUMAN_PAUSE_MIN:      5000,
             HUMAN_PAUSE_MAX:      15000,
             SESSION_DURATION:     24 * 60 * 60 * 1000,
-            RATE_LIMIT_WAIT:      15 * 60 * 1000,
-            RATE_LIMIT_MINUTES:   15,
             RUN_LOCK_TTL:         45 * 1000,
             RUN_LOCK_HEARTBEAT:   15 * 1000,
             CHECKPOINT_MAX_AGE:   24 * 60 * 60 * 1000,
@@ -70,6 +67,7 @@ const Constants = (function () {
         // ─── GUMROAD ─────────────────────────────────────────────────────────
         GUMROAD: {
             PRODUCT_PERMALINK: 'vnzrgn',
+            PRODUCT_ID:        'x9B1l0fMOk-c-DkjmdoA0Q==',
             VERIFY_URL:        'https://api.gumroad.com/v2/licenses/verify',
             MANAGE_URL:        'https://app.gumroad.com/library',
             REVALIDATE_INTERVAL: 12 * 60 * 60 * 1000,
@@ -122,6 +120,8 @@ const Constants = (function () {
             POPUP_ACTIVE_TAB: 'igPopupActiveTab',
             ACTIVE_RUN_LOCK:  'igActiveRunLock',
             RUN_CHECKPOINT:   'igRunCheckpoint',
+            SCAN_CHECKPOINT:  'igScanCheckpoint',
+            SCAN_SNAPSHOT:    'igScanSnapshot',
             RUN_ACTIVITY:     'igRunActivity',
             API_DIAGNOSTIC:   'igApiDiagnostic'
         },
@@ -129,7 +129,6 @@ const Constants = (function () {
         // ─── MESSAGE TYPES ────────────────────────────────────────────────────
         MESSAGE_TYPES: {
             STATUS_UPDATE:  'STATUS_UPDATE',
-            RATE_LIMIT_HIT: 'RATE_LIMIT_HIT',
             USER_PROCESSED: 'USER_PROCESSED'
         },
 
@@ -139,7 +138,6 @@ const Constants = (function () {
             STOP:             'STOP',
             GET_STATUS:       'GET_STATUS',
             UPDATE_KEYWORDS:  'UPDATE_KEYWORDS',
-            UPDATE_WHITELIST: 'UPDATE_WHITELIST',
             TOGGLE_DRY_RUN:   'TOGGLE_DRY_RUN',
             UNDO_LAST:        'UNDO_LAST',
             UNDO_SINGLE:      'UNDO_SINGLE',
@@ -164,7 +162,6 @@ const Constants = (function () {
             COMPLETED:     'completed',
             LIMIT_REACHED: 'limit_reached',
             RATE_LIMIT:    'rate_limit',
-            RESUMED:       'resumed',
             ERROR:         'error'
         },
 

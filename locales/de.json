@@ -4,9 +4,9 @@
         "subtitle": "Finde und entfolge automatisch Nicht-Zurückfolger auf Instagram"
     },
     "tabs": {
-        "main": "Haupt",
+        "main": "Ergebnisse",
         "filters": "Filter",
-        "stats": "Statistiken",
+        "stats": "Verlauf",
         "watch": "Beobachten",
         "premium": "Premium"
     },
@@ -38,22 +38,22 @@
         "completed": "Abgeschlossen"
     },
     "alerts": {
-        "rateLimit": "Rate Limit!",
+        "rateLimit": "Vorgang pausiert",
         "rateLimitDesc": "Instagram hat Sie wegen zu vieler Anfragen begrenzt. Bitte warten.",
         "dailyLimitReached": "24-Stunden-Limit erreicht",
         "dailyLimitDesc": "Sie haben Ihr tägliches Entfolge-Limit erreicht. Bitte warten Sie 24 Stunden auf eine neue Sitzung.",
         "upgradeHint": "Für mehr Entfolgungen auf Premium upgraden — 500/Tag"
     },
     "buttons": {
-        "start": "Start",
+        "start": "Entfolgen starten",
         "stop": "Stopp",
         "undo": "Rückgängig",
-        "reset": "Zurücksetzen",
+        "reset": "Statistik zurücksetzen",
         "add": "Hinzufügen",
         "exportCsv": "CSV exportieren"
     },
     "controls": {
-        "dryRunMode": "Dry-Run-Modus (Test)"
+        "dryRunMode": "Dry Run (lokale Vorschau)"
     },
     "filters": {
         "keywordsTitle": "Schlüsselwörter",
@@ -107,6 +107,45 @@
             "unknownAction": "Erweiterung wurde aktualisiert — Instagram-Tab neu laden und erneut versuchen.",
             "network": "Verbindungsproblem. Instagram neu laden und erneut versuchen."
         }
+    },
+    "scan": {
+        "refresh": "Liste aktualisieren",
+        "connectionUnavailable": "Die Erweiterung konnte keine Verbindung zum Instagram-Tab herstellen. Lade den Tab neu und versuche es erneut.",
+        "title": "Folgen dir nicht zurück",
+        "resultCount": "{count} zum Entfolgen",
+        "addWhitelist": "Zur Whitelist",
+        "whitelisted": "Auf der Whitelist",
+        "whitelistUser": "@{username} zur Whitelist hinzufügen",
+        "removeWhitelist": "Von der Whitelist entfernen",
+        "removeWhitelistUser": "@{username} von der Whitelist entfernen",
+        "removeWhitelistAfterRun": "Warte, bis das Entfolgen abgeschlossen ist, bevor du ein Konto von der Whitelist entfernst.",
+        "whitelistSaveFailed": "Die Whitelist konnte nicht gespeichert werden. Versuche es erneut.",
+        "lastScan": "Letzter Scan {date}",
+        "completed": "Liste aktualisiert",
+        "limitedFollowers": "Instagram hat Anfragen beim Scannen der Follower begrenzt.",
+        "limitedFollowing": "Instagram hat Anfragen beim Scannen der gefolgten Konten begrenzt.",
+        "limitedUnfollow": "Instagram hat Anfragen beim Entfolgen begrenzt.",
+        "retryAfter": "Warte {time} bis zum nächsten Versuch.",
+        "manualRetry": "Versuche es erneut, wenn du bereit bist.",
+        "start": "Listen prüfen",
+        "resume": "Scan fortsetzen",
+        "stop": "Scan stoppen",
+        "intro": "Der Scan vergleicht deine Follower mit den Konten, denen du folgst. Dein Follow-Status bleibt gleich.",
+        "openInstagram": "Instagram öffnen",
+        "openInstagramHint": "Melde dich bei Instagram an, um deine Listen zu prüfen.",
+        "noMatches": "Alle Konten, denen du folgst, folgen dir zurück.",
+        "filteredEmpty": "Keine Konten entsprechen deinen aktiven Filtern.",
+        "unfollowOptions": "Automatisch entfolgen",
+        "unfollowHelp": "Verwendet die aktuelle Instagram-Liste und deine aktiven Filter.",
+        "confirmTitle": "Automatisches Entfolgen starten?",
+        "confirmHint": "Mit der Bestätigung wird passenden Konten gemäß deinen Filtern entfolgt.",
+        "cancel": "Abbrechen",
+        "confirm": "Bestätigen und starten",
+        "readingFollowers": "Follower werden gelesen · {count} Konten",
+        "readingFollowing": "Gefolgte Konten werden gelesen · {count} Konten",
+        "unfollowed": "@{username} wurde entfolgt.",
+        "unfollowCompleted": "Vorgang abgeschlossen. Aktualisiere die Liste für aktuelle Ergebnisse.",
+        "resumeSaved": "Der Scan-Fortschritt wurde gespeichert."
     },
     "userList": {
         "title": "Verarbeitete Benutzer",
@@ -190,7 +229,6 @@
         "removeWhitelist": "@{username} aus der Schutzliste entfernen",
         "undoUser": "Entfolgen für @{username} rückgängig machen",
         "whitelistUser": "@{username} zur Schutzliste hinzufügen",
-        "rateLimitCountdown": "bis automatisch fortgesetzt wird",
         "found": "gefunden",
         "chartDescription": "Diagramm mit der Anzahl der in den letzten 30 Tagen entfolgten Benutzer"
     }

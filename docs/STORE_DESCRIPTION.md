@@ -25,7 +25,7 @@ Instagram Unfollow Radar, tarayıcıdaki mevcut Instagram oturumunuzu kullanarak
 - İzleme listesi: ücretsiz 1, Premium 10 hesap
 - Premium CSV dışa aktarımı
 
-Güvenlik için eksik takipçi listesinde işlem yapılmaz, aynı anda tek sekme çalışır, aktif Instagram hesabı değişirse otomasyon durur ve belirsiz yazma yanıtları ilişki durumu üzerinden doğrulanır.
+Güvenlik için eksik takipçi listesinde işlem yapılmaz, aynı anda tek sekme çalışır ve aktif Instagram hesabı değişirse otomasyon durur. Ana unfollow/refollow endpoint’i HTTP 200 ile HTML döndürürse ilişki durumu doğrulanır; yalnızca gerekirse web fallback kullanılır ve sonuç tekrar kontrol edilir.
 
 Instagram verileri geliştirici sunucusuna gönderilmez. Premium lisans etkinleştirme işlemi Gumroad API’siyle yapılır. Bu uzantı Instagram veya Meta ile bağlantılı değildir.
 
@@ -52,7 +52,7 @@ Highlights:
 - Watch list: 1 account on Free, 10 on Premium
 - Premium CSV export
 
-For safety, the extension stops on incomplete follower data, allows only one active automation tab, stops if the active Instagram account changes, and verifies ambiguous write responses against the current relationship state.
+For safety, the extension stops on incomplete follower data, allows only one active automation tab, and stops if the active Instagram account changes. If the primary unfollow/refollow endpoint returns HTML with HTTP 200, the extension checks the current relationship, uses the web fallback only when needed, and verifies the result.
 
 Instagram data is not sent to a developer-operated server. Optional Premium activation contacts the Gumroad API. This extension is not affiliated with Instagram or Meta.
 

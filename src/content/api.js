@@ -122,23 +122,62 @@ const IGRadarAPI = (function() {
         return new APIRequestError(status);
     }
 
-    function validatePayload(data) {
+    function validatePayload(data, status) {
         if (!data || typeof data !== 'object') throw new InvalidResponseError('invalid_payload');
         if (data.status !== 'fail') return data;
         const serialized = JSON.stringify(data);
-        throw classifyFailure(null, serialized);
+        throw classifyFailure(status, serialized);
     }
 
-    async function requestJSON(url, options, {
+    function retryAfterDeadline(value, now) {
+        if (!value) return null;
+        const header = value.trim();
+        const deadline = /^\d+$/.test(header)
+            ? now + Number(header) * 1000
+            : Date.parse(header);
+        return Number.isFinite(deadline) && deadline > now && deadline <= 8.64e15
+            ? deadline
+            : null;
+    }
+
+    async function recordRateLimit(error, response, endpoint, userId) {
+        const header = response.headers?.get('Retry-After');
+        const previous = userId ? await IGRadarStorage.getRateLimit(userId) : null;
+        const now = Date.now();
+        const until = Math.max(
+            retryAfterDeadline(header, now) || 0,
+            previous?.until > now ? previous.until : 0
+        ) || null;
+        const details = { until, endpoint, httpStatus: error.status };
+        error.rateLimit = details;
+        if (userId) await IGRadarStorage.saveRateLimit(details, userId);
+    }
+
+    async function requestJSON(endpoint, url, options, {
         allowEmptySuccess = false,
         allowPlainOkSuccess = false
     } = {}) {
+        const userId = getCurrentUserId();
+        const limit = userId ? await IGRadarStorage.getRateLimit(userId) : null;
+        if (limit?.until > Date.now()) {
+            const error = new RateLimitError(limit.httpStatus);
+            error.rateLimit = limit;
+            throw error;
+        }
+        if (getCurrentUserId() !== userId) throw new AuthenticationError();
+
         let response;
         try {
             response = await fetch(url, { ...options, credentials: 'include' });
         } catch (err) {
             if (err && err.name === 'AbortError') throw err;
             throw new NetworkError(err);
+        }
+
+        if (response.status === 429) {
+            const error = new RateLimitError();
+            await recordRateLimit(error, response, endpoint, userId);
+            throw error;
         }
 
         let text;
@@ -148,7 +187,13 @@ const IGRadarAPI = (function() {
             if (err && err.name === 'AbortError') throw err;
             throw new NetworkError(err);
         }
-        if (!response.ok) throw classifyFailure(response.status, text);
+        if (!response.ok) {
+            const error = classifyFailure(response.status, text);
+            if (error instanceof RateLimitError) {
+                await recordRateLimit(error, response, endpoint, userId);
+            }
+            throw error;
+        }
         const contentType = response.headers && response.headers.get
             ? response.headers.get('content-type')
             : null;
@@ -171,16 +216,24 @@ const IGRadarAPI = (function() {
         } catch (_) {
             throw new InvalidResponseError('invalid_json', response.status, contentType);
         }
-        return validatePayload(data);
+        try {
+            return validatePayload(data, response.status);
+        } catch (error) {
+            if (error instanceof RateLimitError) {
+                await recordRateLimit(error, response, endpoint, userId);
+            }
+            throw error;
+        }
     }
 
-    async function getJSON(url, signal) {
-        return requestJSON(url, { headers: getApiHeaders(), signal });
+    async function getJSON(endpoint, url, signal) {
+        return requestJSON(endpoint, url, { headers: getApiHeaders(), signal });
     }
 
     async function postJSON(kind, url, body = '', signal) {
         try {
             return await requestJSON(
+                kind,
                 url,
                 {
                     method: 'POST',
@@ -224,7 +277,7 @@ const IGRadarAPI = (function() {
         let lastError;
         for (let attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
-                return normalizeUserPage(await getJSON(url, signal));
+                return normalizeUserPage(await getJSON(kind, url, signal));
             } catch (err) {
                 lastError = err;
                 if (err) err.endpoint = kind;
@@ -267,7 +320,7 @@ const IGRadarAPI = (function() {
         for (let attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
                 return normalizeFriendshipStatus(
-                    await getJSON(Constants.API.FRIENDSHIP_STATUS(userId), signal)
+                    await getJSON(kind, Constants.API.FRIENDSHIP_STATUS(userId), signal)
                 );
             } catch (err) {
                 lastError = err;
@@ -360,7 +413,7 @@ const IGRadarAPI = (function() {
      * @returns {Promise<{userId: string, username: string, followingCount: number, followersCount: number}|null>}
      */
     async function fetchWebProfileInfo(username, signal) {
-        const data = await getJSON(Constants.API.WEB_PROFILE_INFO(username), signal);
+        const data = await getJSON('profile', Constants.API.WEB_PROFILE_INFO(username), signal);
         const u = data.data && data.data.user;
         if (!u) return null;
         const rawId = u.pk != null && u.pk !== '' ? u.pk : u.id;

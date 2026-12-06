@@ -11,13 +11,13 @@ Popup ──tabs.sendMessage──> Instagram content script ──fetch──> 
                                                   çalışma lease'i
 ```
 
-Popup durum mesajlarını content script’ten doğrudan alır. Service worker yalnızca extension-geneli çalışma kilidini yönetir.
+Popup durum mesajlarını content script’ten doğrudan alır. Service worker extension-geneli çalışma kilidini ve periyodik Premium lisans doğrulamasını yönetir.
 
 ## Modüller
 
 | Dosya | Sorumluluk |
 |---|---|
-| `src/background/index.js` | Tek aktif çalışma lease’i, heartbeat yenileme ve stale lock temizliği |
+| `src/background/index.js` | Tek aktif çalışma lease’i, heartbeat yenileme, stale lock temizliği ve Premium doğrulama alarmı |
 | `src/content/api.js` | Instagram GET/POST çağrıları ve cookie tabanlı kimlik |
 | `src/content/storage.js` | Sayaç, geçmiş, checkpoint, aktivite, tanı ve watchlist depolama işlemleri |
 | `src/content/filters.js` | Whitelist ve anahtar kelime kontrolü |
@@ -27,7 +27,7 @@ Popup durum mesajlarını content script’ten doğrudan alır. Service worker y
 | `src/popup/*` | Arayüz, kullanıcı olayları ve CSV |
 | `src/shared/*` | Sabitler, çeviri ve plan limitleri |
 
-Content dosyaları `manifest.json` sırasıyla yüklenir ve IIFE namespace’leri paylaşır.
+Content dosyaları `manifest.json` sırasıyla klasik script olarak yüklenir; IIFE ile oluşturulan modüllere aynı global script ortamından erişir.
 
 ## Otomasyon akışı
 
@@ -40,7 +40,7 @@ Content dosyaları `manifest.json` sırasıyla yüklenir ve IIFE namespace’ler
 7. Faz, pagination cursor’ı, takipçi kümesi ve bekleyen kuyruk her sayfadan ve işlemden sonra checkpoint’e yazılır.
 8. Popup için son 50 işlenen kullanıcı hesap kapsamında saklanır.
 
-Takipçi taraması eksik kalırsa unfollow aşamasına geçilmez. Dry-run aynı karşılaştırmayı yapar ancak gerçek sayaçları ve geçmişi değiştirmez. Aynı hesap ve dry-run modu için 24 saatten yeni checkpoint sayfa açılışında otomatik sürdürülür. Popup kapanınca content script çalışmaya devam eder; yeniden açılışta `GET_STATUS` snapshot’ı ve aktivite listesi geri yüklenir. Açıkça durdurma checkpoint’i ve cooldown’ı terminal biçimde temizler.
+Takipçi taraması eksik kalırsa unfollow aşamasına geçilmez. **Listeyi tara** ve **Listeyi yenile**, iki listeyi salt okunur olarak tarar ve tamamlandığında filtrelenmemiş adayları tarih bilgisiyle hesap bazında saklar. Sonuçlar açılışta ve filtre değişikliklerinde yerelde işlenir. Otomatik takipten çıkma ayrı bir onay ile başlar. Liste taraması ve unfollow işlemleri ayrı checkpoint’ler kullanır. Hız sınırında ilerleme saklanır, varsa `Retry-After` süresince Instagram istekleri engellenir ve kullanıcı işlemi yeniden başlatır. Checkpoint’ler 24 saat içinde aynı hesapta sürdürülür. Popup kapanınca content script çalışmaya devam eder. **Durdur**, gerçek işlem kuyruğunun checkpoint’ini siler ve liste taraması checkpoint’ini korur.
 
 ## Çalışma kilidi
 
@@ -79,7 +79,7 @@ API katmanı hataları `auth_required`, `challenge_required`, `rate_limit`, `net
 | Premium kota | 500 / 24 saat |
 | Undo kuyruğu | 10 |
 
-İstatistik sıfırlama 24 saatlik kota penceresini değiştirmez.
+İstatistik sıfırlama toplam/son çalışma göstergesini, günlük istatistiği, unfollow geçmişini ve popup’taki işlenen kullanıcı aktivitesini temizler; 24 saatlik kota penceresini ve diğer ayarları değiştirmez.
 
 ## Watchlist
 
@@ -103,14 +103,14 @@ Başlıca anahtarlar:
 | Premium | `igIsPremium`, `igLicenseKey`, `igLicenseEmail` |
 | Watchlist | `igWatchList` |
 | UI | `igTheme`, `igLanguage`, `igPopupActiveTab` |
-| Çalışma | `igRateLimitUntil`, `igActiveRunLock`, `igRunCheckpoint`, `igRunActivity` |
+| Çalışma | `igRateLimitUntil`, `igActiveRunLock`, `igRunCheckpoint`, `igScanCheckpoint`, `igScanSnapshot`, `igRunActivity` |
 | Tanı | `igApiDiagnostic` |
 
 Instagram’a bağlı anahtarlar `::<account-id>` son ekiyle ayrı namespace’lerde tutulur. Kota, filtreler, geçmiş, undo, watchlist, checkpoint, popup aktivitesi ve API tanısı hesap kapsamındadır; tema, dil, popup sekmesi, lisans ve extension-geneli çalışma kilidi globaldir. API tanısı yalnızca kod, endpoint kategorisi, neden, HTTP durumu ve zaman içerir. Eski kapsamlandırılmamış veri, ilk görülen hesaba mevcut scoped veriyi ezmeden bir kez taşınır.
 
 ## Mesajlaşma
 
-Popup → content eylemleri arasında `START`, `STOP`, `GET_STATUS`, filtre güncellemeleri, undo ve watchlist işlemleri bulunur. Content → popup durumları `STATUS_UPDATE`, `USER_PROCESSED` ve `RATE_LIMIT_HIT` mesajlarıdır. Content → background yalnızca run-lock acquire/renew/release mesajlarını gönderir.
+Popup → content eylemleri arasında `START` (listeyi yenilemek için `scanOnly: true`), `STOP`, `GET_STATUS`, filtre güncellemeleri, undo ve watchlist işlemleri bulunur. Content → popup durumları `STATUS_UPDATE` ve `USER_PROCESSED` mesajlarıdır. Content → background yalnızca run-lock acquire/renew/release mesajlarını gönderir.
 
 ## Premium
 

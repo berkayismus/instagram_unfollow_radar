@@ -32,7 +32,7 @@ const IGRadarGumroadLicense = (function() {
 
     async function requestVerification(licenseKey) {
         const body = new URLSearchParams({
-            product_permalink: Constants.GUMROAD.PRODUCT_PERMALINK,
+            product_id: Constants.GUMROAD.PRODUCT_ID,
             license_key: licenseKey,
             increment_uses_count: 'false'
         });

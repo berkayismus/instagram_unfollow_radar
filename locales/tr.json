@@ -4,9 +4,9 @@
         "subtitle": "Seni takip etmeyenleri otomatik bul ve takipten çık"
     },
     "tabs": {
-        "main": "Ana",
+        "main": "Sonuçlar",
         "filters": "Filtreler",
-        "stats": "İstatistikler",
+        "stats": "Geçmiş",
         "watch": "İzleme",
         "premium": "Premium"
     },
@@ -38,22 +38,22 @@
         "completed": "Tamamlandı"
     },
     "alerts": {
-        "rateLimit": "Rate Limit!",
+        "rateLimit": "İşlem duraklatıldı",
         "rateLimitDesc": "Instagram tarafından hız sınırına takıldınız. Lütfen bekleyin.",
         "dailyLimitReached": "24 Saatlik Limit Doldu",
         "dailyLimitDesc": "Günlük limitinizi doldurdunuz. Yeni oturum için 24 saat beklemeniz gerekiyor.",
         "upgradeHint": "Daha fazlası için Premium'a geçin — 500 kişi/gün"
     },
     "buttons": {
-        "start": "Başlat",
+        "start": "Takipten çıkmayı başlat",
         "stop": "Durdur",
         "undo": "Geri Al",
-        "reset": "Sıfırla",
+        "reset": "İstatistikleri sıfırla",
         "add": "Ekle",
         "exportCsv": "CSV İndir"
     },
     "controls": {
-        "dryRunMode": "Dry Run Mode (Test)"
+        "dryRunMode": "Dry Run (yerel önizleme)"
     },
     "filters": {
         "keywordsTitle": "Anahtar Kelimeler",
@@ -107,6 +107,45 @@
             "unknownAction": "Eklenti yenilendi — Instagram sekmesini yenileyip tekrar deneyin.",
             "network": "Bağlantı sorunu olabilir. Instagram sayfasını yenileyip tekrar deneyin."
         }
+    },
+    "scan": {
+        "refresh": "Listeyi yenile",
+        "connectionUnavailable": "Eklenti Instagram sekmesine bağlanamadı. Instagram sekmesini yenileyip tekrar dene.",
+        "title": "Geri takip etmeyenler",
+        "resultCount": "{count} takipten çıkma adayı",
+        "addWhitelist": "Whitelist’e ekle",
+        "whitelisted": "Whitelist’te",
+        "whitelistUser": "@{username} hesabını whitelist’e ekle",
+        "removeWhitelist": "Whitelist’ten çıkar",
+        "removeWhitelistUser": "@{username} hesabını whitelist’ten çıkar",
+        "removeWhitelistAfterRun": "Whitelist’ten çıkarmak için takipten çıkma işleminin bitmesini bekle.",
+        "whitelistSaveFailed": "Whitelist kaydedilemedi. Tekrar dene.",
+        "lastScan": "Son tarama {date}",
+        "completed": "Liste güncellendi",
+        "limitedFollowers": "Takipçi listesi taranırken Instagram istekleri sınırladı.",
+        "limitedFollowing": "Takip edilenler listesi taranırken Instagram istekleri sınırladı.",
+        "limitedUnfollow": "Takipten çıkma sırasında Instagram istekleri sınırladı.",
+        "retryAfter": "Yeniden denemeden önce {time} bekle.",
+        "manualRetry": "Hazır olduğunda tekrar dene.",
+        "start": "Listeyi tara",
+        "resume": "Taramaya devam et",
+        "stop": "Taramayı durdur",
+        "intro": "Tarama, takipçi ve takip edilen listelerini karşılaştırır. Takip durumun aynı kalır.",
+        "openInstagram": "Instagram’ı aç",
+        "openInstagramHint": "Taramak için Instagram’da oturum aç.",
+        "noMatches": "Geri takip etmeyen hesap bulunamadı.",
+        "filteredEmpty": "Etkin filtrelere uyan hesap yok.",
+        "unfollowOptions": "Otomatik takipten çıkma",
+        "unfollowHelp": "Instagram’daki güncel listeye ve filtrelerine göre çalışır.",
+        "confirmTitle": "Otomatik takipten çıkma başlasın mı?",
+        "confirmHint": "Onay verdiğinde, eklenti filtrelerine göre gerçek takipten çıkma işlemlerine başlar.",
+        "cancel": "Vazgeç",
+        "confirm": "Onayla ve başlat",
+        "readingFollowers": "Takipçi listesi okunuyor · {count} hesap",
+        "readingFollowing": "Takip edilenler okunuyor · {count} hesap",
+        "unfollowed": "@{username} takipten çıkarıldı.",
+        "unfollowCompleted": "İşlem tamamlandı. Güncel sonuçlar için listeyi yenile.",
+        "resumeSaved": "Tarama ilerlemesi kaydedildi."
     },
     "userList": {
         "title": "İşlenen Kullanıcılar",
@@ -190,7 +229,6 @@
         "removeWhitelist": "@{username} kullanıcısını koruma listesinden kaldır",
         "undoUser": "@{username} için takipten çıkmayı geri al",
         "whitelistUser": "@{username} kullanıcısını koruma listesine ekle",
-        "rateLimitCountdown": "sonra otomatik devam edilecek",
         "found": "bulundu",
         "chartDescription": "Son 30 günde takipten çıkılan kullanıcı sayısını gösteren grafik"
     }

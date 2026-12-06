@@ -10,7 +10,7 @@ Instagram’da oturumunuz açıkken takipçi ve takip edilen listelerini karşı
 |---|---:|---:|
 | 24 saatlik unfollow limiti | 10 | 500 |
 | İzleme listesi | 1 hesap | 10 hesap |
-| Filtreler, dry-run, undo, istatistik | ✓ | ✓ |
+| Filtreler, yerel önizleme, geri alma, istatistik | ✓ | ✓ |
 | CSV dışa aktarma | — | ✓ |
 
 Premium Gumroad üzerinden etkinleştirilir: [cayliverse.gumroad.com/l/vnzrgn](https://cayliverse.gumroad.com/l/vnzrgn).
@@ -20,13 +20,13 @@ Lisans durumu 12 saatte bir doğrulanır; geçici ağ kesintilerinde en fazla 72
 
 - Takipçi ve takip edilen listelerini karşılaştırma
 - Whitelist ve anahtar kelime filtreleri
-- Gerçek işlem yapmadan dry-run
+- Cihazda kayıtlı son taramayı açılışta gösteren önizleme
 - İşlemler arasında 5–10 saniye rastgele bekleme
 - Son 10 işlemi geri alma
 - 30 günlük istatistik ve Premium CSV dışa aktarımı
 - TR, EN ve DE arayüz
 - Aynı anda yalnızca bir Instagram sekmesinde otomasyon
-- Sayfa yenileme ve Instagram rate-limit sonrasında otomatik devam
+- Instagram hız sınırında ilerlemeyi saklama ve kullanıcı isteğiyle devam
 - Popup kapatılıp açıldığında çalışan süreci ve işlenen kullanıcıları geri yükleme
 - Instagram hesabına göre ayrı kota, filtre, geçmiş ve izleme verisi
 - Çalışma sırasında hesap değişirse güvenli durdurma
@@ -45,13 +45,11 @@ Otomasyon günlük kotaya ulaşana, açıkça durdurulana veya güvenlik koşull
 
 ## Kullanım
 
-1. İsterseniz whitelist, anahtar kelime ve dry-run ayarlarını yapın.
-2. **Başlat** düğmesine basın.
-3. Uzantı önce takipçi listesini tamamen alır, ardından takip edilenleri tarar.
-4. İlerleme yerelde saklanır; aynı hesapta sayfa yenilenirse veya rate-limit süresi dolarsa otomatik devam eder.
-5. Popup’ı kapatmak süreci durdurmaz; yeniden açıldığında canlı durum ve işlenen kullanıcılar geri gelir.
-6. Eksik veri, hesap değişikliği veya kaybedilen çalışma kilidinde süreç güvenle durur.
-7. **Durdur** süreci ve kayıtlı ilerlemeyi kesin olarak sonlandırır; **Geri Al** son başarılı işlemleri geri çevirir.
+1. İlk kullanımda **Listeyi tara** düğmesine basın. Tarama Instagram’dan listeleri okur.
+2. **Sonuçlar** sekmesi son tamamlanan taramayı cihazdan açar. Filtreler kayıtlı listeye yerelde uygulanır. Güncel bir liste için **Listeyi yenile** düğmesine basın.
+3. Takipten çıkmak için **Otomatik takipten çıkma** bölümünü açıp işlemi onaylayın. İşlem geçmişi, kota ve **Geri Al** düğmesi **Geçmiş** sekmesindedir.
+4. Instagram taramayı sınırlarsa ilerleme saklanır. Instagram bir bekleme süresi verdiyse bu sürenin sonunda **Taramaya devam et** düğmesini kullanın.
+5. Popup’ı kapatmak çalışan bir süreci durdurmaz. **Taramayı durdur** kaydedilmiş ilerlemeyi korur. Takipten çıkma sırasında **Durdur** mevcut işlem kuyruğunu sonlandırır.
 
 ## Gizlilik
 
