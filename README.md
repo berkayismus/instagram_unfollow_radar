@@ -93,3 +93,5 @@ Belgeler:
 Instagram Unfollow Radar is a Chrome extension that compares your followers and following lists, applies local filters, and can automatically unfollow non-followers with randomized delays. Data processing stays in the browser; Premium activation contacts Gumroad. See the documents above for implementation and privacy details.
 
 [How to see who doesn’t follow you back on Instagram](https://berkayismus.github.io/instagram_unfollow_radar/instagram-non-followers/)
+
+Also available in [Turkish](https://berkayismus.github.io/instagram_unfollow_radar/instagram-non-followers/tr/), [German](https://berkayismus.github.io/instagram_unfollow_radar/instagram-non-followers/de/), and [Brazilian Portuguese](https://berkayismus.github.io/instagram_unfollow_radar/instagram-non-followers/pt-br/).
