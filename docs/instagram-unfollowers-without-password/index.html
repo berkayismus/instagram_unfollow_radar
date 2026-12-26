@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>See who doesn’t follow you back on Instagram without sharing your password</title>
+  <meta name="description" content="You don’t need to give an app your Instagram password to see who doesn’t follow you back. Use Instagram’s own export or an extension that works in your signed-in tab.">
+  <link rel="canonical" href="https://berkayismus.github.io/instagram_unfollow_radar/instagram-unfollowers-without-password/">
+  <link rel="alternate" hreflang="en" href="https://berkayismus.github.io/instagram_unfollow_radar/instagram-unfollowers-without-password/">
+  <link rel="alternate" hreflang="pt-BR" href="https://berkayismus.github.io/instagram_unfollow_radar/quem-nao-segue-de-volta-sem-senha/">
+  <link rel="alternate" hreflang="x-default" href="https://berkayismus.github.io/instagram_unfollow_radar/instagram-unfollowers-without-password/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Unfollow Radar">
+  <meta property="og:title" content="See who doesn’t follow you back on Instagram without sharing your password">
+  <meta property="og:description" content="You don’t need to give an app your Instagram password to see who doesn’t follow you back. Use Instagram’s own export or an extension that works in your signed-in tab.">
+  <meta property="og:url" content="https://berkayismus.github.io/instagram_unfollow_radar/instagram-unfollowers-without-password/">
+  <meta property="og:image" content="https://berkayismus.github.io/instagram_unfollow_radar/instagram-unfollowers-without-password/popup.png">
+  <meta property="og:image:alt" content="Unfollow Radar before the first scan. It shows a “Scan lists” button and no sign-in or password field.">
+  <meta property="og:locale" content="en_US">
+  <link rel="stylesheet" href="../instagram-non-followers/style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="../instagram-non-followers/">Unfollow Radar</a>
+    <nav class="languages" aria-label="Language">
+      <ul>
+        <li><a href="../instagram-unfollowers-without-password/" lang="en" hreflang="en" aria-current="page">English</a></li>
+        <li><a href="../quem-nao-segue-de-volta-sem-senha/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <h1>See who doesn’t follow you back on Instagram without sharing your password</h1>
+        <p class="lede">You don’t need to give any app your Instagram password for this. Use Instagram’s own data export, or a browser extension that works in the Instagram tab where you’re already signed in, such as Unfollow Radar.</p>
+        <a class="button" href="https://chromewebstore.google.com/detail/instagram-unfollow-radar/ncadolhpnfdjcbpageifkhjakmlncoab?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=without_password">Add to Chrome</a>
+        <p class="platform">No password asked · Free to scan · Desktop Chrome</p>
+      </div>
+      <figure>
+        <img src="popup.png" width="575" height="398" alt="Unfollow Radar before the first scan. It shows a “Scan lists” button and no sign-in or password field.">
+        <figcaption>The extension before the first scan: no sign-in form.</figcaption>
+      </figure>
+    </div>
+    <div class="reading">
+      <section aria-labelledby="password">
+        <h2 id="password">Why keep your password to yourself</h2>
+        <p>Anyone who has your password can sign in as you, read your messages and change your account. A list of non-followers needs none of that: your followers and following lists are enough.</p>
+        <p>Already typed your password into such an app? Change it in Instagram. Instagram gives the <a href="https://help.instagram.com/263751177667145">same advice for apps that offer likes and followers</a>.</p>
+      </section>
+      <section aria-labelledby="export">
+        <h2 id="export">Option 1: Instagram’s own export</h2>
+        <p>This takes longer but needs no other software.</p>
+        <ol>
+          <li>In Instagram’s settings, open <strong>Accounts Center</strong> (or <strong>Meta Account</strong>), <strong>Your information and permissions</strong>, then <strong>Export your information</strong>.</li>
+          <li>Create an export with only <strong>Followers and following</strong>, for <strong>All time</strong>, in <strong>HTML</strong> format.</li>
+          <li>Open the downloaded folder and find the followers file and the following file.</li>
+          <li>Look for names in the following file that aren’t in the followers file. In a spreadsheet, paste each list into its own column and use a lookup.</li>
+        </ol>
+      </section>
+      <section aria-labelledby="extension">
+        <h2 id="extension">Option 2: scan in your browser</h2>
+        <ol>
+          <li>Sign in at <a href="https://www.instagram.com/">instagram.com</a> in desktop Chrome, the way you normally do.</li>
+          <li>Install Unfollow Radar and open it from the Extensions menu while the Instagram tab is active.</li>
+          <li>Select <strong>Scan lists</strong>. The result shows accounts you follow that don’t follow you back. The scan doesn’t change who you follow.</li>
+        </ol>
+        <div class="note">
+          <p><strong>If you see a password field,</strong> check the address bar. The extension has none; the only place to sign in is instagram.com itself.</p>
+        </div>
+      </section>
+      <section aria-labelledby="access">
+        <h2 id="access">What Unfollow Radar can access</h2>
+        <ul>
+          <li><strong>Your open Instagram session.</strong> It uses the session in your browser to request your lists from instagram.com. That also lets it unfollow accounts, but only after you confirm it.</li>
+          <li><strong>Two websites.</strong> Its permissions cover instagram.com and api.gumroad.com, which checks the optional Premium license.</li>
+          <li><strong>Storage on your computer.</strong> Your lists and results stay in Chrome and aren’t sent to the developer.</li>
+        </ul>
+        <p>You can check this yourself: the <a href="https://github.com/berkayismus/instagram_unfollow_radar">source code is public</a> and the <a href="https://github.com/berkayismus/instagram_unfollow_radar/blob/main/docs/PRIVACY_POLICY.md">privacy policy</a> lists everything that’s stored.</p>
+      </section>
+      <section aria-labelledby="questions">
+        <h2 id="questions">Common questions</h2>
+        <dl>
+          <dt>Does “no password” mean no risk?</dt>
+          <dd>No. A tool that isn’t made by Instagram can’t promise that. Instagram can limit requests during a scan, and unfollowing many accounts quickly can lead to restrictions on your account.</dd>
+          <dt>Do I need to pay or register?</dt>
+          <dd>No. You can scan and review the list for free, without creating an account. Premium is optional and raises the unfollow and watch list limits.</dd>
+          <dt>Can I remove my data?</dt>
+          <dd>Yes. Removing the extension from Chrome also deletes the data it stored on your computer.</dd>
+          <dt>Can I use it on a phone?</dt>
+          <dd>No, it needs Chrome on a computer. Instagram’s export works on a phone too.</dd>
+        </dl>
+      </section>
+      <section aria-labelledby="related">
+        <h2 id="related">Related guides</h2>
+        <ul>
+          <li><a href="../instagram-non-followers/">How to see who doesn’t follow you back on Instagram</a></li>
+          <li><a href="../who-unfollowed-me-instagram/">How to see who unfollowed you on Instagram</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <footer>Unfollow Radar is an independent extension and is not affiliated with Instagram or Meta.</footer>
+</body>
+</html>

@@ -95,3 +95,10 @@ Unfollow Radar is a Chrome extension that compares your followers and following 
 [How to see who doesn’t follow you back on Instagram](https://berkayismus.github.io/instagram_unfollow_radar/instagram-non-followers/)
 
 Also available in [Turkish](https://berkayismus.github.io/instagram_unfollow_radar/instagram-non-followers/tr/), [German](https://berkayismus.github.io/instagram_unfollow_radar/instagram-non-followers/de/), [Brazilian Portuguese](https://berkayismus.github.io/instagram_unfollow_radar/instagram-non-followers/pt-br/), [Spanish](https://berkayismus.github.io/instagram_unfollow_radar/instagram-non-followers/es/), and [French](https://berkayismus.github.io/instagram_unfollow_radar/instagram-non-followers/fr/).
+
+More guides:
+
+- [How to see who unfollowed you on Instagram](https://berkayismus.github.io/instagram_unfollow_radar/who-unfollowed-me-instagram/)
+- [Como saber quem deixou de te seguir no Instagram](https://berkayismus.github.io/instagram_unfollow_radar/quem-deixou-de-seguir-instagram/) (Portuguese)
+- [See who doesn’t follow you back on Instagram without sharing your password](https://berkayismus.github.io/instagram_unfollow_radar/instagram-unfollowers-without-password/)
+- [Como ver quem não te segue de volta no Instagram sem dar sua senha](https://berkayismus.github.io/instagram_unfollow_radar/quem-nao-segue-de-volta-sem-senha/) (Portuguese)

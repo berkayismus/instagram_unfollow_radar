@@ -47,7 +47,7 @@ figure img { display: block; width: 100%; height: auto; border-radius: 1rem; }
 figcaption { color: var(--muted); font-size: .875rem; margin-top: .75rem; }
 .reading { max-width: 46rem; margin-inline: auto; }
 .reading section { margin-bottom: 3.1rem; }
-ol { padding-inline-start: 1.55rem; }
+ol, .reading ul { padding-inline-start: 1.55rem; }
 li { padding-inline-start: .35rem; margin-bottom: 1rem; }
 li::marker { color: var(--accent); font-weight: 750; }
 .note { padding: 1.1rem 1.35rem; border-radius: .8rem; background: var(--wash); }
