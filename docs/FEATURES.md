@@ -50,7 +50,7 @@ Bu belge ürün davranışının kısa özetidir. Teknik ayrıntılar için [TEC
 
 ## Arayüz
 
-- Türkçe, İngilizce, Almanca ve Brezilya Portekizcesi
+- Türkçe, İngilizce, Almanca, Brezilya Portekizcesi, İspanyolca ve Fransızca
 - Açık/koyu tema
 - Tamamlanan bir taramadan sonra Sonuçlar sekmesinde Chrome Web Store yorum kartı; iki düğmeden biri kartı o cihazda kalıcı olarak kapatır
 - Ana, Filtreler, İzleme, İstatistikler ve Premium sekmeleri

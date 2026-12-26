@@ -8,7 +8,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
-const languages = ['tr', 'en', 'de', 'pt-BR'];
+const languages = ['tr', 'en', 'de', 'pt-BR', 'es', 'fr'];
 const localeFiles = languages.map(language => `locales/${language}.json`);
 const chromeLocaleFiles = languages.map(language => `_locales/${language.replace('-', '_')}/messages.json`);
 
@@ -111,8 +111,36 @@ test('all locales expose the same translation keys', () => {
     }
 
     const placeholders = text => [...new Set(text.match(/\{\w+\}/g))].sort();
-    for (const key of expected) {
-        assert.deepEqual(placeholders(translations['pt-BR'][key]), placeholders(translations.en[key]), key);
+    for (const language of languages) {
+        for (const key of expected) {
+            assert.ok(translations[language][key].trim(), `${language} ${key} is empty`);
+            assert.deepEqual(
+                placeholders(translations[language][key]), placeholders(translations.en[key]), `${language} ${key}`
+            );
+        }
+    }
+});
+
+test('regional browser languages resolve to a supported popup language', async () => {
+    const html = fs.readFileSync(path.join(root, 'src/popup/popup.html'), 'utf8');
+    const options = [...html.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual([...options].sort(), [...languages].sort());
+
+    const source = fs.readFileSync(path.join(root, 'src/shared/i18n.js'), 'utf8');
+    const detect = uiLanguage => vm.runInNewContext(source + '\nI18n;', {
+        Constants: { STORAGE_KEYS: { LANGUAGE: 'language' } },
+        chrome: {
+            i18n: { getUILanguage: () => uiLanguage },
+            runtime: { getURL: file => path.join(root, file) },
+            storage: { local: { get: async () => ({}) } }
+        },
+        document: { documentElement: {}, getElementById: () => null, querySelectorAll: () => [] },
+        fetch: async file => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(file, 'utf8')) })
+    }).init();
+    for (const [uiLanguage, expected] of [
+        ['es', 'es'], ['es-419', 'es'], ['es-MX', 'es'], ['fr', 'fr'], ['fr-CA', 'fr'], ['de-AT', 'de']
+    ]) {
+        assert.equal(await detect(uiLanguage), expected, uiLanguage);
     }
 });
 

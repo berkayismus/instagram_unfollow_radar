@@ -9,7 +9,7 @@ const I18n = (function () {
 
     let currentLocale = 'tr';
     let translations = {};
-    const supportedLocales = ['tr', 'en', 'de', 'pt-BR'];
+    const supportedLocales = ['tr', 'en', 'de', 'pt-BR', 'es', 'fr'];
     const translationCache = {};
 
     async function loadTranslations(locale) {

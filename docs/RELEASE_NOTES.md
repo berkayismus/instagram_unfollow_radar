@@ -5,9 +5,10 @@
 - Sonuçlar sekmesi, son iki tam tarama arasında takipçi listenden çıkan hesapları tarihleriyle gösterir. İlk tam tarama başlangıç noktası olarak kaydedilir.
 - Karşılaştırma hesap kimliğiyle yapılır; kullanıcı adı değişikliği ayrılma sayılmaz. Eksik veya durdurulan taramalar karşılaştırılmaz.
 - Tamamlanan bir taramadan sonra Chrome Web Store yorum kartı görünür; iki düğmeden biri kartı o cihazda kalıcı olarak kapatır.
+- Arayüz ve mağaza kısa açıklaması İspanyolca ve Fransızca olarak eklendi. Tarayıcı dili bölgesel bir sürümse (ör. es-MX, fr-CA) ilgili dil seçilir.
 - **İstatistikleri sıfırla**, karşılaştırma için kaydedilen takipçi listesini de temizler.
 
-Doğrulama: 80 otomatik test, JavaScript sözdizimi kontrolleri ve taklit Instagram yanıtlarıyla Chromium testi.
+Doğrulama: 81 otomatik test, JavaScript sözdizimi kontrolleri ve taklit Instagram yanıtlarıyla Chromium testi.
 
 ## 1.3.2
 
