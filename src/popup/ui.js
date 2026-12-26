@@ -867,7 +867,7 @@ const IGRadarUI = (function() {
                 ? entry.followingCount
                 : (entry.lastFollowingIds || []).length;
             const lastCheck  = entry.lastCheckedAt
-                ? new Date(entry.lastCheckedAt).toLocaleString()
+                ? new Date(entry.lastCheckedAt).toLocaleString(I18n.getLocale())
                 : '—';
 
             const li = createElement('li', {

@@ -214,6 +214,8 @@
         "current": "DE"
     },
     "aria": {
+        "tabs": "Bereiche der Erweiterung",
+        "statistics": "Statistiken",
         "startButton": "Automatisches Entfolgen starten",
         "stopButton": "Automatisches Entfolgen stoppen",
         "resetButton": "Alle Statistiken zurücksetzen",

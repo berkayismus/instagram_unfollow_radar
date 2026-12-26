@@ -8,6 +8,8 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
+const languages = ['tr', 'en', 'de', 'pt-BR'];
+const localeFiles = languages.map(language => `locales/${language}.json`);
 
 function flatten(value, prefix = '', output = {}) {
     for (const [key, item] of Object.entries(value)) {
@@ -84,7 +86,6 @@ test('popup local script and stylesheet references resolve inside the extension'
 });
 
 test('all locales expose the same translation keys', () => {
-    const languages = ['tr', 'en', 'de'];
     const translations = Object.fromEntries(languages.map(language => [
         language,
         flatten(JSON.parse(fs.readFileSync(path.join(root, `locales/${language}.json`), 'utf8')))
@@ -94,6 +95,51 @@ test('all locales expose the same translation keys', () => {
     for (const language of languages.slice(1)) {
         assert.deepEqual(Object.keys(translations[language]).sort(), expected);
     }
+
+    const placeholders = text => [...new Set(text.match(/\{\w+\}/g))].sort();
+    for (const key of expected) {
+        assert.deepEqual(placeholders(translations['pt-BR'][key]), placeholders(translations.en[key]), key);
+    }
+});
+
+test('Brazilian Portuguese is selectable, detected for Chrome pt-BR and saved across popup launches', async () => {
+    const html = fs.readFileSync(path.join(root, 'src/popup/popup.html'), 'utf8');
+    assert.match(html, /<option value="pt-BR"[^>]*>PT-BR<\/option>/);
+
+    const source = fs.readFileSync(path.join(root, 'src/shared/i18n.js'), 'utf8');
+    const storage = {};
+    const languageSelect = { setAttribute() {} };
+    const document = {
+        documentElement: {},
+        getElementById: () => languageSelect,
+        querySelectorAll: () => []
+    };
+    const loadPopup = uiLanguage => vm.runInNewContext(source + '\nI18n;', {
+        Constants: { STORAGE_KEYS: { LANGUAGE: 'language' } },
+        chrome: {
+            i18n: { getUILanguage: () => uiLanguage },
+            runtime: { getURL: file => path.join(root, file) },
+            storage: { local: {
+                get: async () => storage,
+                set: async data => Object.assign(storage, data)
+            } }
+        },
+        document,
+        fetch: async file => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(file, 'utf8')) })
+    });
+
+    assert.equal(await loadPopup('en-US').init(), 'en');
+    const popup = loadPopup('pt-br');
+    assert.equal(await popup.init(), 'pt-BR');
+    assert.equal(document.documentElement.lang, 'pt-BR');
+    assert.equal(popup.t('scan.title'), 'Quem não segue você de volta');
+
+    const englishPopup = loadPopup('en-US');
+    await englishPopup.init();
+    assert.equal(await englishPopup.setLocale('pt-BR'), true);
+    assert.equal(storage.language, 'pt-BR');
+    assert.equal(await loadPopup('de-DE').init(), 'pt-BR');
+    assert.equal(languageSelect.value, 'pt-BR');
 });
 
 test('legacy batch pause controls are absent from the shipped extension', () => {
@@ -105,9 +151,7 @@ test('legacy batch pause controls are absent from the shipped extension', () => 
         'src/popup/popup.js',
         'src/popup/events.js',
         'src/popup/ui.js',
-        'locales/tr.json',
-        'locales/en.json',
-        'locales/de.json'
+        ...localeFiles
     ].map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
 
     assert.doesNotMatch(shippedText, /TEST_COMPLETE|CONTINUE_TEST|BATCH_SIZE|testModeAlert|continueBtn/);
@@ -145,7 +189,8 @@ test('release ZIP output is deterministic', t => {
         'manifest.json',
         manifest.action.default_popup,
         manifest.background.service_worker,
-        ...manifest.content_scripts.flatMap(scriptEntry => scriptEntry.js)
+        ...manifest.content_scripts.flatMap(scriptEntry => scriptEntry.js),
+        ...localeFiles
     ];
     required.forEach(file => assert.equal(archived.has(file), true, `ZIP is missing ${file}`));
     for (const file of archived) {

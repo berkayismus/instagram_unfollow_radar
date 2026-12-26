@@ -20,7 +20,7 @@ Instagram Unfollow Radar, tarayıcıdaki mevcut Instagram oturumunuzu kullanarak
 - Son 10 işlem için undo
 - Popup yeniden açıldığında çalışma durumu ve işlenen kullanıcıları geri yükleme
 - 30 günlük istatistik
-- TR, EN ve DE arayüz
+- Türkçe, İngilizce, Almanca ve Brezilya Portekizcesi arayüz
 - Ücretsiz planda 10, Premium’da 500 işlem/24 saat
 - İzleme listesi: ücretsiz 1, Premium 10 hesap
 - Premium CSV dışa aktarımı
@@ -47,7 +47,7 @@ Highlights:
 - Undo for the 10 most recent actions
 - Live run and processed-user restoration when the popup is reopened
 - 30-day statistics
-- Turkish, English, and German UI
+- Turkish, English, German, and Brazilian Portuguese UI
 - 10 actions/24h on Free, 500 on Premium
 - Watch list: 1 account on Free, 10 on Premium
 - Premium CSV export

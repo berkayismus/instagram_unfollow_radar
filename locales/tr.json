@@ -214,6 +214,8 @@
         "current": "TR"
     },
     "aria": {
+        "tabs": "Uzantı bölümleri",
+        "statistics": "İstatistikler",
         "startButton": "Otomatik takipten çıkarmayı başlat",
         "stopButton": "Otomatik takipten çıkarmayı durdur",
         "resetButton": "Tüm istatistikleri sıfırla",

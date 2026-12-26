@@ -9,7 +9,7 @@ const I18n = (function () {
 
     let currentLocale = 'tr';
     let translations = {};
-    const supportedLocales = ['tr', 'en', 'de'];
+    const supportedLocales = ['tr', 'en', 'de', 'pt-BR'];
     const translationCache = {};
 
     async function loadTranslations(locale) {
@@ -73,8 +73,10 @@ const I18n = (function () {
             currentLocale = data[Constants.STORAGE_KEYS.LANGUAGE];
         } else {
             // No saved preference — detect from browser/system UI language
-            const uiLang = (chrome.i18n.getUILanguage() || 'tr').toLowerCase().split('-')[0];
-            currentLocale = supportedLocales.includes(uiLang) ? uiLang : 'tr';
+            const uiLang = (chrome.i18n.getUILanguage() || 'tr').toLowerCase();
+            const exactLocale = supportedLocales.find(locale => locale.toLowerCase() === uiLang);
+            const baseLocale = uiLang.split('-')[0];
+            currentLocale = exactLocale || (supportedLocales.includes(baseLocale) ? baseLocale : 'tr');
         }
         await loadTranslations(currentLocale);
         applyTranslations();

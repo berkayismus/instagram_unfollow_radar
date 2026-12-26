@@ -24,15 +24,17 @@
                         <option value="tr">TR</option>
                         <option value="en">EN</option>
                         <option value="de">DE</option>
+                        <option value="pt-BR" lang="pt-BR">PT-BR</option>
                     </select>
                     <button id="themeToggle" class="theme-toggle" type="button" role="button"
-                        aria-label="Toggle theme" aria-pressed="false" title="Dark Mode">🌙</button>
+                        aria-label="Toggle theme" aria-pressed="false" title="Toggle theme"
+                        data-i18n-aria="aria.themeToggle" data-i18n-title="theme.toggle">🌙</button>
                 </div>
             </div>
         </header>
 
         <!-- Tabs -->
-        <div class="tabs" role="tablist" aria-label="Extension sections">
+        <div class="tabs" role="tablist" aria-label="Extension sections" data-i18n-aria="aria.tabs">
             <button class="tab-btn active" data-tab="main" data-i18n="tabs.main" role="tab" id="tab-main"
                 aria-selected="true" aria-controls="main-tab" tabindex="0">Sonuçlar</button>
             <button class="tab-btn" data-tab="filters" data-i18n="tabs.filters" role="tab" id="tab-filters"
@@ -168,7 +170,7 @@
 
         <!-- Stats Tab -->
         <div class="tab-content" id="stats-tab" role="tabpanel" aria-labelledby="tab-stats" hidden>
-            <div class="stats" role="region" aria-label="Statistics">
+            <div class="stats" role="region" aria-label="Statistics" data-i18n-aria="aria.statistics">
                 <div class="stat-item">
                     <span class="stat-label" data-i18n="stats.dailyLimit">24 Saatlik Limit</span>
                     <span class="stat-value" id="sessionCount" aria-live="polite">—</span>
@@ -184,7 +186,8 @@
 
             <section class="stats-section" aria-labelledby="statsTitle">
                 <h3 id="statsTitle">📊 <span data-i18n="statsTab.last30Days">Son 30 Gün</span></h3>
-                <div class="ct-chart" id="chart" role="img" aria-label="Unfollow statistics chart"></div>
+                <div class="ct-chart" id="chart" role="img" aria-label="Unfollow statistics chart"
+                    data-i18n-aria="aria.chartDescription"></div>
                 <button id="exportCsvBtn" class="btn btn-primary" type="button">📥
                     <span data-i18n="buttons.exportCsv">CSV İndir</span>
                 </button>

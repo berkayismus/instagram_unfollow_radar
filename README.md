@@ -24,7 +24,7 @@ Lisans durumu 12 saatte bir doğrulanır; geçici ağ kesintilerinde en fazla 72
 - İşlemler arasında 5–10 saniye rastgele bekleme
 - Son 10 işlemi geri alma
 - 30 günlük istatistik ve Premium CSV dışa aktarımı
-- TR, EN ve DE arayüz
+- Türkçe, İngilizce, Almanca ve Brezilya Portekizcesi arayüz
 - Aynı anda yalnızca bir Instagram sekmesinde otomasyon
 - Instagram hız sınırında ilerlemeyi saklama ve kullanıcı isteğiyle devam
 - Popup kapatılıp açıldığında çalışan süreci ve işlenen kullanıcıları geri yükleme
@@ -71,7 +71,7 @@ src/background/   extension-geneli çalışma kilidi
 src/content/      Instagram API, storage, filtre, otomasyon, watchlist
 src/popup/        popup arayüzü ve olaylar
 src/shared/       sabitler, i18n ve ortak limitler
-locales/          TR, EN, DE çeviriler
+locales/          TR, EN, DE, PT-BR çeviriler
 tests/            Node tabanlı regresyon testleri
 ```
 

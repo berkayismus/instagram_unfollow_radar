@@ -48,7 +48,7 @@ Bu belge ürün davranışının kısa özetidir. Teknik ayrıntılar için [TEC
 
 ## Arayüz
 
-- Türkçe, İngilizce ve Almanca
+- Türkçe, İngilizce, Almanca ve Brezilya Portekizcesi
 - Açık/koyu tema
 - Ana, Filtreler, İzleme, İstatistikler ve Premium sekmeleri
 

@@ -214,6 +214,8 @@
         "current": "EN"
     },
     "aria": {
+        "tabs": "Extension sections",
+        "statistics": "Statistics",
         "startButton": "Start automatic unfollowing",
         "stopButton": "Stop automatic unfollowing",
         "resetButton": "Reset all statistics",
