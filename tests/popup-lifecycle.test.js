@@ -13,6 +13,7 @@ function loadScanUI(stored = {}, { scope = null, messages = [] } = {}) {
         dataset: {},
         style: {},
         classList: { add() {}, toggle() {} },
+        get parentElement() { return this.parent ||= makeElement(); },
         handlers: {},
         addEventListener(name, handler) { this.handlers[name] = handler; },
         querySelectorAll(selector) {
@@ -207,6 +208,49 @@ test('result rows can be protected and then returned to the candidate list', asy
     assert.equal(ui.el.scanUsers.children[0].children[2].textContent, 'scan.addWhitelist');
     assert.equal(ui.el.confirmUnfollowBtn.disabled, false);
     assert.deepEqual(messages, []);
+});
+
+test('review card appears only after a complete scan and either answer ends it for good', async () => {
+    for (const openStore of [true, false]) {
+        const stored = {};
+        const messages = [];
+        const { ui, events } = loadScanUI(stored, { scope: 'self', messages });
+        events.setup();
+        ui.setInstagramTab(true);
+        await ui.loadScanResults();
+        assert.equal(ui.el.reviewPrompt.hidden, true);
+
+        stored.igScanSnapshot = { completedAt: Date.now(), candidates: [] };
+        ui.handleStatusUpdate({ status: 'started', scanOnly: true });
+        await ui.loadScanResults();
+        assert.equal(ui.el.reviewPrompt.hidden, true);
+        for (const interrupted of [
+            { status: 'stopped', scanPaused: true },
+            { status: 'rate_limit', scanPaused: true },
+            { status: 'error', message: 'network_error' }
+        ]) {
+            ui.handleStatusUpdate(interrupted);
+            assert.equal(ui.el.reviewPrompt.hidden, true, interrupted.status);
+        }
+        ui.handleStatusUpdate({ status: 'started', scanOnly: true });
+        ui.handleStatusUpdate({ status: 'completed', scanOnly: true });
+        await ui.loadScanResults();
+        assert.equal(ui.el.reviewPrompt.hidden, false);
+
+        const reopened = loadScanUI(stored, { scope: 'self' });
+        await reopened.ui.loadScanResults();
+        assert.equal(reopened.ui.el.reviewPrompt.hidden, false);
+
+        await ui.el[openStore ? 'openReviewBtn' : 'dismissReviewBtn'].handlers.click();
+        assert.equal(ui.el.reviewPrompt.hidden, true);
+        assert.equal(stored.igReviewPromptAnswered, true);
+        assert.equal(messages.length, openStore ? 1 : 0);
+        if (openStore) assert.match(messages[0].url, /^https:\/\/chromewebstore\.google\.com\/.+\/reviews$/);
+
+        const later = loadScanUI(stored, { scope: 'other-account' });
+        await later.ui.loadScanResults();
+        assert.equal(later.ui.el.reviewPrompt.hidden, true);
+    }
 });
 
 async function loadPopup(statusResponse, {

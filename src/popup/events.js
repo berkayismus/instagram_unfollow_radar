@@ -144,6 +144,22 @@ const IGRadarEvents = (function() {
         }
     }
 
+    /**
+     * Either answer ends the review prompt on this device. The answer is saved
+     * before the store opens because the new tab closes the popup.
+     */
+    async function handleReviewAnswer(openStore) {
+        IGRadarUI.hideReviewPrompt();
+        try {
+            await IGRadarAccountStorage.set({
+                [Constants.STORAGE_KEYS.REVIEW_PROMPT_ANSWERED]: true
+            });
+        } catch (err) {
+            console.error('[IGRadar] Could not save the review answer:', err);
+        }
+        if (openStore) await chrome.tabs.create({ url: Constants.UI.STORE_REVIEWS_URL });
+    }
+
     async function handleReset() {
         if (!confirm(I18n.t('messages.confirmReset'))) return;
         await IGRadarAccountStorage.set({
@@ -588,6 +604,8 @@ const IGRadarEvents = (function() {
         IGRadarUI.el.unfollowOptions.addEventListener('toggle', event => {
             if (!event.currentTarget.open) IGRadarUI.setUnfollowConfirmation(false);
         });
+        IGRadarUI.el.openReviewBtn.addEventListener('click', () => handleReviewAnswer(true));
+        IGRadarUI.el.dismissReviewBtn.addEventListener('click', () => handleReviewAnswer(false));
         IGRadarUI.el.stopBtn.addEventListener('click',     handleStop);
         IGRadarUI.el.resetBtn.addEventListener('click',    handleReset);
         IGRadarUI.el.undoBtn.addEventListener('click',     handleUndo);

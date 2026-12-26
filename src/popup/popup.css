@@ -375,8 +375,14 @@ body {
     padding: 10px;
     margin-top: 9px;
 }
-.unfollow-confirmation h3 { font-size: 13px; }
-.unfollow-confirmation .scan-caption { margin: 5px 0 10px; }
+.unfollow-confirmation h3, .review-prompt h3 { font-size: 13px; }
+.unfollow-confirmation .scan-caption, .review-prompt .scan-caption { margin: 5px 0 10px; }
+.review-prompt {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
 .history-actions { margin-top: 9px; }
 #historyStatus:not(:empty) { margin-top: 8px; }
 .stats-section { margin-bottom: 14px; }

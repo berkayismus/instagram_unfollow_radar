@@ -92,7 +92,8 @@ const Constants = (function () {
         UI: {
             HUMAN_PAUSE_PROBABILITY: 0.1,
             /** Valid `data-tab` values for popup tab persistence */
-            POPUP_TAB_IDS: ['main', 'filters', 'watch', 'stats', 'premium']
+            POPUP_TAB_IDS: ['main', 'filters', 'watch', 'stats', 'premium'],
+            STORE_REVIEWS_URL: 'https://chromewebstore.google.com/detail/instagram-unfollow-radar/ncadolhpnfdjcbpageifkhjakmlncoab/reviews'
         },
 
         // ─── STORAGE KEYS ────────────────────────────────────────────────────
@@ -118,6 +119,7 @@ const Constants = (function () {
             LICENSE_STATUS:     'igLicenseStatus',
             WATCH_LIST:       'igWatchList',
             POPUP_ACTIVE_TAB: 'igPopupActiveTab',
+            REVIEW_PROMPT_ANSWERED: 'igReviewPromptAnswered',
             ACTIVE_RUN_LOCK:  'igActiveRunLock',
             RUN_CHECKPOINT:   'igRunCheckpoint',
             SCAN_CHECKPOINT:  'igScanCheckpoint',

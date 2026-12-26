@@ -147,6 +147,12 @@
         "unfollowCompleted": "Run complete. Refresh the list for current results.",
         "resumeSaved": "Scan progress was saved."
     },
+    "review": {
+        "title": "Review the extension",
+        "text": "Your review on the Chrome Web Store helps other people decide whether to use it.",
+        "open": "Write a review",
+        "dismiss": "No thanks"
+    },
     "userList": {
         "title": "Processed Users",
         "empty": "No users processed yet",

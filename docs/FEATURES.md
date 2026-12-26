@@ -50,6 +50,7 @@ Bu belge ürün davranışının kısa özetidir. Teknik ayrıntılar için [TEC
 
 - Türkçe, İngilizce, Almanca ve Brezilya Portekizcesi
 - Açık/koyu tema
+- Tamamlanan bir taramadan sonra Sonuçlar sekmesinde Chrome Web Store yorum kartı; iki düğmeden biri kartı o cihazda kalıcı olarak kapatır
 - Ana, Filtreler, İzleme, İstatistikler ve Premium sekmeleri
 
 Premium lisanslar 12 saatte bir yeniden doğrulanır; iade, chargeback ve biten abonelikte plan düşürülür. Geçici ağ kesintilerinde son başarılı kontrolden itibaren en fazla 72 saat offline kullanım sağlanır.

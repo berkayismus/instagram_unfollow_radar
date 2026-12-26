@@ -147,6 +147,12 @@
         "unfollowCompleted": "İşlem tamamlandı. Güncel sonuçlar için listeyi yenile.",
         "resumeSaved": "Tarama ilerlemesi kaydedildi."
     },
+    "review": {
+        "title": "Eklentiyi değerlendir",
+        "text": "Chrome Web Store’daki yorumun, başkalarının eklentiyi kullanıp kullanmamaya karar vermesine yardımcı olur.",
+        "open": "Yorum yaz",
+        "dismiss": "Hayır, teşekkürler"
+    },
     "userList": {
         "title": "İşlenen Kullanıcılar",
         "empty": "Henüz işlenen kullanıcı yok",

@@ -147,6 +147,12 @@
         "unfollowCompleted": "Operação concluída. Atualize a lista para ver os resultados.",
         "resumeSaved": "O progresso da análise foi salvo."
     },
+    "review": {
+        "title": "Avalie a extensão",
+        "text": "Sua avaliação na Chrome Web Store ajuda outras pessoas a decidir se querem usar a extensão.",
+        "open": "Escrever avaliação",
+        "dismiss": "Não, obrigado"
+    },
     "userList": {
         "title": "Contas processadas",
         "empty": "Nenhuma conta processada",

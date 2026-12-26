@@ -26,6 +26,8 @@ const IGRadarUI = (function() {
     let hasCandidates     = false;
     let scanPaused        = false;
     let runningScan       = false;
+    let lastRunInterrupted = false;
+    let reviewAnswered    = false;
     let displayedUsers    = new Set();
     let _isRunning        = false;
 
@@ -62,6 +64,9 @@ const IGRadarUI = (function() {
         el.scanSummaryDate    = document.getElementById('scanSummaryDate');
         el.scanZeroResults    = document.getElementById('scanZeroResults');
         el.scanUsers          = document.getElementById('scanUsers');
+        el.reviewPrompt       = document.getElementById('reviewPrompt');
+        el.openReviewBtn      = document.getElementById('openReviewBtn');
+        el.dismissReviewBtn   = document.getElementById('dismissReviewBtn');
         el.unfollowOptions    = document.getElementById('unfollowOptions');
         el.unfollowConfirmation = document.getElementById('unfollowConfirmation');
         el.confirmUnfollowBtn = document.getElementById('confirmUnfollowBtn');
@@ -246,6 +251,18 @@ const IGRadarUI = (function() {
             : hasSnapshot ? 'scan.refresh' : 'scan.start';
         el.refreshScanLabel.textContent = I18n.t(refreshKey);
         el.stopLabel.textContent = I18n.t(runningScan ? 'scan.stop' : 'buttons.stop');
+        updateReviewPrompt();
+    }
+
+    /** A saved snapshot only ever comes from a scan that finished completely. */
+    function updateReviewPrompt() {
+        el.reviewPrompt.hidden = !hasSnapshot || reviewAnswered || _isRunning ||
+            scanPaused || lastRunInterrupted;
+    }
+
+    function hideReviewPrompt() {
+        reviewAnswered = true;
+        updateReviewPrompt();
     }
 
     function setInstagramTab(available) {
@@ -319,10 +336,15 @@ const IGRadarUI = (function() {
 
     async function loadScanResults({ focusUsername } = {}) {
         const version = ++scanResultsVersion;
-        const { SCAN_SNAPSHOT, WHITELIST, KEYWORDS } = Constants.STORAGE_KEYS;
-        const data = await IGRadarAccountStorage.get([SCAN_SNAPSHOT, WHITELIST, KEYWORDS]);
+        const {
+            SCAN_SNAPSHOT, WHITELIST, KEYWORDS, REVIEW_PROMPT_ANSWERED
+        } = Constants.STORAGE_KEYS;
+        const data = await IGRadarAccountStorage.get([
+            SCAN_SNAPSHOT, WHITELIST, KEYWORDS, REVIEW_PROMPT_ANSWERED
+        ]);
         if (version !== scanResultsVersion) return;
         const snapshot = data[SCAN_SNAPSHOT];
+        if (data[REVIEW_PROMPT_ANSWERED]) reviewAnswered = true;
         const whitelist = data[WHITELIST] || {};
         const candidates = (snapshot?.candidates || []).filter(({ username, fullName }) =>
             !IGRadarFilters.shouldSkipUser(
@@ -596,6 +618,11 @@ const IGRadarUI = (function() {
      */
     function handleStatusUpdate(data) {
         if (typeof data.scanPaused === 'boolean') scanPaused = data.scanPaused;
+        lastRunInterrupted = [
+            Constants.STATUS.STOPPED,
+            Constants.STATUS.RATE_LIMIT,
+            Constants.STATUS.ERROR
+        ].includes(data.status);
         if (data.sessionCount !== undefined) {
             IGRadarAccountStorage.get([Constants.STORAGE_KEYS.IS_PREMIUM]).then(d => {
                 const isPremium = d[Constants.STORAGE_KEYS.IS_PREMIUM] || false;
@@ -1001,6 +1028,7 @@ const IGRadarUI = (function() {
         loadTheme,
         loadScanResults,
         setUnfollowConfirmation,
+        hideReviewPrompt,
         renderRateLimitAlert,
         loadUndoQueue,
         renderKeywordList,

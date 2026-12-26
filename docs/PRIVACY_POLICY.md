@@ -1,6 +1,6 @@
 # Privacy Policy — Instagram Unfollow Radar
 
-Last updated: September 1, 2026
+Last updated: December 26, 2026
 
 ## Overview
 
@@ -22,6 +22,7 @@ The following may be stored in `chrome.storage.local`:
 
 - whitelist and keyword filters;
 - theme, language, active tab, and dry-run preferences;
+- whether the Chrome Web Store review card was answered on this device;
 - unfollow counters, timestamps, statistics, history, and undo queue;
 - watched usernames, account IDs, following snapshots, and detected changes;
 - Premium status, license key, and purchase email;

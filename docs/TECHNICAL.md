@@ -40,7 +40,7 @@ Content dosyaları `manifest.json` sırasıyla klasik script olarak yüklenir; I
 7. Faz, pagination cursor’ı, takipçi kümesi ve bekleyen kuyruk her sayfadan ve işlemden sonra checkpoint’e yazılır.
 8. Popup için son 50 işlenen kullanıcı hesap kapsamında saklanır.
 
-Takipçi taraması eksik kalırsa unfollow aşamasına geçilmez. **Listeyi tara** ve **Listeyi yenile**, iki listeyi salt okunur olarak tarar ve tamamlandığında filtrelenmemiş adayları tarih bilgisiyle hesap bazında saklar. Sonuçlar açılışta ve filtre değişikliklerinde yerelde işlenir. Otomatik takipten çıkma ayrı bir onay ile başlar. Liste taraması ve unfollow işlemleri ayrı checkpoint’ler kullanır. Hız sınırında ilerleme saklanır, varsa `Retry-After` süresince Instagram istekleri engellenir ve kullanıcı işlemi yeniden başlatır. Checkpoint’ler 24 saat içinde aynı hesapta sürdürülür. Popup kapanınca content script çalışmaya devam eder. **Durdur**, gerçek işlem kuyruğunun checkpoint’ini siler ve liste taraması checkpoint’ini korur.
+Takipçi taraması eksik kalırsa unfollow aşamasına geçilmez. **Listeyi tara** ve **Listeyi yenile**, iki listeyi salt okunur olarak tarar ve tamamlandığında filtrelenmemiş adayları tarih bilgisiyle hesap bazında saklar. Sonuçlar açılışta ve filtre değişikliklerinde yerelde işlenir. Otomatik takipten çıkma ayrı bir onay ile başlar. Liste taraması ve unfollow işlemleri ayrı checkpoint’ler kullanır. Hız sınırında ilerleme saklanır, varsa `Retry-After` süresince Instagram istekleri engellenir ve kullanıcı işlemi yeniden başlatır. Checkpoint’ler 24 saat içinde aynı hesapta sürdürülür. Popup kapanınca content script çalışmaya devam eder. Yorum kartı yalnızca kayıtlı bir tamamlanmış tarama varken ve son işlem duraklatılmamış, durdurulmamış veya hata almamışken görünür. **Durdur**, gerçek işlem kuyruğunun checkpoint’ini siler ve liste taraması checkpoint’ini korur.
 
 ## Çalışma kilidi
 
@@ -102,11 +102,11 @@ Başlıca anahtarlar:
 | Geçmiş | `igUndoQueue`, `igUnfollowStats`, `igUnfollowHistory` |
 | Premium | `igIsPremium`, `igLicenseKey`, `igLicenseEmail` |
 | Watchlist | `igWatchList` |
-| UI | `igTheme`, `igLanguage`, `igPopupActiveTab` |
+| UI | `igTheme`, `igLanguage`, `igPopupActiveTab`, `igReviewPromptAnswered` |
 | Çalışma | `igRateLimitUntil`, `igActiveRunLock`, `igRunCheckpoint`, `igScanCheckpoint`, `igScanSnapshot`, `igRunActivity` |
 | Tanı | `igApiDiagnostic` |
 
-Instagram’a bağlı anahtarlar `::<account-id>` son ekiyle ayrı namespace’lerde tutulur. Kota, filtreler, geçmiş, undo, watchlist, checkpoint, popup aktivitesi ve API tanısı hesap kapsamındadır; tema, dil, popup sekmesi, lisans ve extension-geneli çalışma kilidi globaldir. API tanısı yalnızca kod, endpoint kategorisi, neden, HTTP durumu ve zaman içerir. Eski kapsamlandırılmamış veri, ilk görülen hesaba mevcut scoped veriyi ezmeden bir kez taşınır.
+Instagram’a bağlı anahtarlar `::<account-id>` son ekiyle ayrı namespace’lerde tutulur. Kota, filtreler, geçmiş, undo, watchlist, checkpoint, popup aktivitesi ve API tanısı hesap kapsamındadır; tema, dil, popup sekmesi, yorum kartı yanıtı, lisans ve extension-geneli çalışma kilidi globaldir. API tanısı yalnızca kod, endpoint kategorisi, neden, HTTP durumu ve zaman içerir. Eski kapsamlandırılmamış veri, ilk görülen hesaba mevcut scoped veriyi ezmeden bir kez taşınır.
 
 ## Mesajlaşma
 

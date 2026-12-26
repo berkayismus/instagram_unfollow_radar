@@ -147,6 +147,12 @@
         "unfollowCompleted": "Vorgang abgeschlossen. Aktualisiere die Liste für aktuelle Ergebnisse.",
         "resumeSaved": "Der Scan-Fortschritt wurde gespeichert."
     },
+    "review": {
+        "title": "Erweiterung bewerten",
+        "text": "Deine Rezension im Chrome Web Store hilft anderen bei der Entscheidung, ob sie die Erweiterung nutzen.",
+        "open": "Rezension schreiben",
+        "dismiss": "Nein, danke"
+    },
     "userList": {
         "title": "Verarbeitete Benutzer",
         "empty": "Noch keine Benutzer verarbeitet",
