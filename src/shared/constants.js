@@ -1,5 +1,5 @@
 /**
- * @fileoverview Instagram Unfollow Radar - Shared Constants
+ * @fileoverview Unfollow Radar - Shared Constants
  * @description Centralized, immutable configuration for the extension.
  *   All nested objects are recursively frozen so accidental mutation fails fast.
  * @version 2.0.0

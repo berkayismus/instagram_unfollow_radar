@@ -1,5 +1,5 @@
 /**
- * @fileoverview Internationalization module for Instagram Unfollow Radar Extension
+ * @fileoverview Internationalization module for Unfollow Radar Extension
  * @description Handles loading and applying translations for multiple languages
  * @version 1.0.0
  */

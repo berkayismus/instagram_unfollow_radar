@@ -1,5 +1,5 @@
 /**
- * @fileoverview Instagram Unfollow Radar - Content Script Entry Point
+ * @fileoverview Unfollow Radar - Content Script Entry Point
  * @description Owns the mutable session state object and the chrome.runtime
  *   message listener. Delegates all API, storage, filter and automation work
  *   to the dedicated modules loaded before this file.

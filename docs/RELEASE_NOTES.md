@@ -2,6 +2,7 @@
 
 ## 1.3.5
 
+- Uzantının yeni adı **Unfollow Radar: Unfollowers for Instagram**. Mağaza adı altı dilde yerelleştirildi; popup’ta kısa ad **Unfollow Radar** görünür.
 - Sonuçlar sekmesi, son iki tam tarama arasında takipçi listenden çıkan hesapları tarihleriyle gösterir. İlk tam tarama başlangıç noktası olarak kaydedilir.
 - Karşılaştırma hesap kimliğiyle yapılır; kullanıcı adı değişikliği ayrılma sayılmaz. Eksik veya durdurulan taramalar karşılaştırılmaz.
 - Tamamlanan bir taramadan sonra Chrome Web Store yorum kartı görünür; iki düğmeden biri kartı o cihazda kalıcı olarak kapatır.
@@ -9,7 +10,7 @@
 - Tarayıcı dili desteklenmiyorsa popup artık Türkçe yerine İngilizce açılır. Kayıtlı dil tercihi korunur.
 - **İstatistikleri sıfırla**, karşılaştırma için kaydedilen takipçi listesini de temizler.
 
-Doğrulama: 82 otomatik test, JavaScript sözdizimi kontrolleri ve taklit Instagram yanıtlarıyla Chromium testi.
+Doğrulama: 83 otomatik test, JavaScript sözdizimi kontrolleri ve taklit Instagram yanıtlarıyla Chromium testi.
 
 ## 1.3.2
 

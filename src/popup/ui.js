@@ -1,5 +1,5 @@
 /**
- * @fileoverview Instagram Unfollow Radar - Popup UI Module
+ * @fileoverview Unfollow Radar - Popup UI Module
  * @description Owns every DOM interaction: element caching, tab switching,
  *   status bar updates, list renders, theme, chart, and message-driven
  *   UI state transitions.

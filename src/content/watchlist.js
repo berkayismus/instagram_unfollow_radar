@@ -1,5 +1,5 @@
 /**
- * @fileoverview Instagram Unfollow Radar - Watch list (follow activity)
+ * @fileoverview Unfollow Radar - Watch list (follow activity)
  * @description Snapshot + diff of following lists for watched usernames.
  *   Runs only in the instagram.com content-script context.
  * @version 1.0.0

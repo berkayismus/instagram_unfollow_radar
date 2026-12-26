@@ -1,5 +1,5 @@
 /**
- * @fileoverview Instagram Unfollow Radar - Popup Event Handlers
+ * @fileoverview Unfollow Radar - Popup Event Handlers
  * @description All user-initiated event handlers and the setup() function
  *   that wires them to DOM elements. Communicates with the content script
  *   via chrome.tabs.sendMessage and delegates UI updates to IGRadarUI.

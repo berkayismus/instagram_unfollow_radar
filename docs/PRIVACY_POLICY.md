@@ -1,10 +1,10 @@
-# Privacy Policy — Instagram Unfollow Radar
+# Privacy Policy — Unfollow Radar
 
 Last updated: December 26, 2026
 
 ## Overview
 
-Instagram Unfollow Radar processes follower and following information inside the browser. The developer does not operate a server that receives this Instagram data. Premium activation uses Gumroad as described below.
+Unfollow Radar processes follower and following information inside the browser. The developer does not operate a server that receives this Instagram data. Premium activation uses Gumroad as described below.
 
 ## Data accessed
 

@@ -1,5 +1,5 @@
 /**
- * @fileoverview Instagram Unfollow Radar - Storage Layer
+ * @fileoverview Unfollow Radar - Storage Layer
  * @description Account-aware storage operations for automation and watchlist data.
  *   Functions either populate a state object or persist specific counters.
  *   No fetch calls, no DOM access.

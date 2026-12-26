@@ -1,5 +1,5 @@
 /**
- * @fileoverview Instagram Unfollow Radar - API Layer
+ * @fileoverview Unfollow Radar - API Layer
  * @description Pure fetch functions for Instagram's internal API.
  *   No mutable state. Every function that hits the network accepts an
  *   optional AbortSignal so callers can cancel in-flight requests.

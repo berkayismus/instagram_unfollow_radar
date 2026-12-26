@@ -1,5 +1,5 @@
 /**
- * @fileoverview Instagram Unfollow Radar - Background Service Worker
+ * @fileoverview Unfollow Radar - Background Service Worker
  * @description Coordinates extension-wide automation state.
  * @version 2.0.0
  */
@@ -108,7 +108,7 @@ const IGUnfollowRadarBackground = (function () {
     }
 
     function init() {
-        console.log('🟣 Instagram Unfollow Radar - Background Service Worker initialized');
+        console.log('🟣 Unfollow Radar - Background Service Worker initialized');
         chrome.runtime.onMessage.addListener(handleMessage);
         if (chrome.alarms) {
             chrome.alarms.create(LICENSE_ALARM, {

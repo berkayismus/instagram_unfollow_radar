@@ -1,5 +1,5 @@
 /**
- * @fileoverview Instagram Unfollow Radar - Filter Helpers
+ * @fileoverview Unfollow Radar - Filter Helpers
  * @description Pure, stateless functions for deciding whether a user
  *   should be skipped during the unfollow sweep.
  *   No fetch calls, no DOM access, no chrome.* APIs.

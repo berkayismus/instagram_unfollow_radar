@@ -45,6 +45,25 @@ test('Chrome Web Store descriptions resolve in all supported locales', () => {
     }
 });
 
+test('extension name is localized within the store limit and the old name is gone', () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+    assert.equal(manifest.name, '__MSG_extensionName__');
+    for (const localeFile of chromeLocaleFiles) {
+        const name = JSON.parse(fs.readFileSync(path.join(root, localeFile), 'utf8')).extensionName?.message;
+        assert.match(name, /^Unfollow Radar\u00a0?: .*Instagram/, localeFile);
+        assert.ok(name.length <= 75, `Name exceeds 75 characters in ${localeFile}`);
+    }
+    for (const entry of ['manifest.json', 'src', '_locales', 'locales', 'README.md', 'docs']) {
+        const full = path.join(root, entry);
+        const files = fs.statSync(full).isDirectory()
+            ? fs.readdirSync(full, { recursive: true }).map(file => path.join(full, file))
+            : [full];
+        for (const file of files.filter(item => /\.(js|json|html|css|md)$/.test(item))) {
+            assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /Instagram\s+Unfollow\s+Radar/i, file);
+        }
+    }
+});
+
 test('documented permissions and product limits match the shipped configuration', () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
     const privacy = fs.readFileSync(path.join(root, 'docs/PRIVACY_POLICY.md'), 'utf8');

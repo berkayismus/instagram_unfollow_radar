@@ -1,5 +1,5 @@
 /**
- * @fileoverview Instagram Unfollow Radar - Automation Engine
+ * @fileoverview Unfollow Radar - Automation Engine
  * @description Orchestrates the two-phase scan-and-unfollow loop.
  *   Depends on IGRadarAPI, IGRadarStorage, IGRadarFilters (loaded before this
  *   file) and the RateLimitError class defined in api.js.

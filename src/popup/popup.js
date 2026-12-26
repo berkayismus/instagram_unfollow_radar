@@ -1,5 +1,5 @@
 /**
- * @fileoverview Instagram Unfollow Radar - Popup Entry Point
+ * @fileoverview Unfollow Radar - Popup Entry Point
  * @description Initialises the popup, wires modules together, and routes
  *   incoming background messages to the appropriate UI handlers.
  *   All DOM manipulation lives in ui.js; all event handlers live in events.js.
