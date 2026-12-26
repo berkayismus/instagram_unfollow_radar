@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -38,13 +38,13 @@
         <!-- Tabs -->
         <div class="tabs" role="tablist" aria-label="Extension sections" data-i18n-aria="aria.tabs">
             <button class="tab-btn active" data-tab="main" data-i18n="tabs.main" role="tab" id="tab-main"
-                aria-selected="true" aria-controls="main-tab" tabindex="0">Sonuçlar</button>
+                aria-selected="true" aria-controls="main-tab" tabindex="0">Results</button>
             <button class="tab-btn" data-tab="filters" data-i18n="tabs.filters" role="tab" id="tab-filters"
-                aria-selected="false" aria-controls="filters-tab" tabindex="-1">Filtreler</button>
+                aria-selected="false" aria-controls="filters-tab" tabindex="-1">Filters</button>
             <button class="tab-btn" data-tab="watch" data-i18n="tabs.watch" role="tab" id="tab-watch"
-                aria-selected="false" aria-controls="watch-tab" tabindex="-1">İzleme</button>
+                aria-selected="false" aria-controls="watch-tab" tabindex="-1">Watch</button>
             <button class="tab-btn" data-tab="stats" data-i18n="tabs.stats" role="tab" id="tab-stats"
-                aria-selected="false" aria-controls="stats-tab" tabindex="-1">Geçmiş</button>
+                aria-selected="false" aria-controls="stats-tab" tabindex="-1">History</button>
             <button class="tab-btn tab-btn--premium" data-tab="premium" data-i18n="tabs.premium" role="tab" id="tab-premium"
                 aria-selected="false" aria-controls="premium-tab" tabindex="-1">Premium</button>
         </div>
@@ -53,9 +53,9 @@
         <div class="tab-content active" id="main-tab" role="tabpanel" aria-labelledby="tab-main" tabindex="0">
 
             <section class="scan-panel" aria-labelledby="scanTitle">
-                <h2 id="scanTitle" data-i18n="scan.title">Geri takip etmeyenler</h2>
+                <h2 id="scanTitle" data-i18n="scan.title">Not following you back</h2>
                 <div id="scanEmptyState">
-                    <p class="scan-caption" data-i18n="scan.intro">Takipçi ve takip edilen listelerini karşılaştır. Tarama takip durumunu değiştirmez.</p>
+                    <p class="scan-caption" data-i18n="scan.intro">The scan compares your followers and following lists. Your follow status stays the same.</p>
                 </div>
                 <div class="scan-actions">
                     <p id="scanSummary" class="scan-summary" aria-live="polite" hidden>
@@ -63,10 +63,10 @@
                         <span id="scanSummaryDate" class="scan-summary-date"></span>
                     </p>
                     <button id="refreshScanBtn" class="btn btn-primary" type="button" disabled>
-                        <span id="refreshScanLabel" data-i18n="scan.start">Listeyi tara</span>
+                        <span id="refreshScanLabel" data-i18n="scan.start">Scan lists</span>
                     </button>
                     <button id="stopBtn" class="btn btn-outline" type="button" hidden>
-                        <span id="stopLabel" data-i18n="buttons.stop">Durdur</span>
+                        <span id="stopLabel" data-i18n="buttons.stop">Stop</span>
                     </button>
                 </div>
 
@@ -76,7 +76,7 @@
                 </div>
 
                 <div id="rateLimitAlert" class="alert scan-pause" style="display: none;" role="status">
-                    <p><strong data-i18n="alerts.rateLimit">İşlem duraklatıldı</strong></p>
+                    <p><strong data-i18n="alerts.rateLimit">Run paused</strong></p>
                     <p id="rateLimitText"></p>
                     <p id="rateLimitCountdown" class="rate-limit-timing" aria-live="off"></p>
                 </div>
@@ -88,47 +88,47 @@
             </section>
 
             <section id="lostFollowers" class="lost-followers" aria-labelledby="lostFollowersTitle" hidden>
-                <h3 id="lostFollowersTitle" data-i18n="lost.title">Artık seni takip etmeyenler</h3>
+                <h3 id="lostFollowersTitle" data-i18n="lost.title">No longer following you</h3>
                 <p id="lostFollowersSummary" class="scan-caption" aria-live="polite"></p>
                 <ul id="lostFollowersList" class="user-list scan-user-list"></ul>
-                <p id="lostFollowersNote" class="scan-caption" data-i18n="lost.note" hidden>Dondurulan veya silinen hesaplar ile senin çıkardığın takipçiler de burada görünebilir.</p>
-                <p id="lostFollowersStorage" class="scan-caption" data-i18n="lost.storageFull" hidden>Takipçi listen kaydedilemedi; tarayıcının depolama alanı dolmuş olabilir. Geri takip etmeyenler sonucu korundu.</p>
+                <p id="lostFollowersNote" class="scan-caption" data-i18n="lost.note" hidden>Accounts that were deactivated or deleted, and followers you removed, can also appear here.</p>
+                <p id="lostFollowersStorage" class="scan-caption" data-i18n="lost.storageFull" hidden>Your follower list couldn’t be saved; the browser’s storage may be full. The non-follower results were kept.</p>
             </section>
 
             <section id="reviewPrompt" class="review-prompt" aria-labelledby="reviewPromptTitle" hidden>
-                <h3 id="reviewPromptTitle" data-i18n="review.title">Eklentiyi değerlendir</h3>
-                <p class="scan-caption" data-i18n="review.text">Chrome Web Store’daki yorumun, başkalarının eklentiyi kullanıp kullanmamaya karar vermesine yardımcı olur.</p>
+                <h3 id="reviewPromptTitle" data-i18n="review.title">Review the extension</h3>
+                <p class="scan-caption" data-i18n="review.text">Your review on the Chrome Web Store helps other people decide whether to use it.</p>
                 <div class="confirmation-actions">
                     <button id="dismissReviewBtn" class="btn btn-outline" type="button"
-                        data-i18n="review.dismiss">Hayır, teşekkürler</button>
+                        data-i18n="review.dismiss">No thanks</button>
                     <button id="openReviewBtn" class="btn btn-outline" type="button"
-                        data-i18n="review.open">Yorum yaz</button>
+                        data-i18n="review.open">Write a review</button>
                 </div>
             </section>
 
             <details id="unfollowOptions" class="unfollow-options" hidden>
-                <summary data-i18n="scan.unfollowOptions">Otomatik takipten çıkma</summary>
+                <summary data-i18n="scan.unfollowOptions">Automatic unfollowing</summary>
                 <div class="unfollow-body">
-                    <p class="scan-caption" data-i18n="scan.unfollowHelp">Instagram’daki güncel listeye ve filtrelerine göre çalışır.</p>
+                    <p class="scan-caption" data-i18n="scan.unfollowHelp">Uses the current Instagram list and your active filters.</p>
                     <button id="startBtn" class="btn btn-outline" type="button" disabled
-                        data-i18n="buttons.start">Takipten çıkmayı başlat</button>
+                        data-i18n="buttons.start">Start unfollowing</button>
                     <div id="limitReachedAlert" class="alert alert-info" style="display: none;" role="alert"
                         aria-live="assertive">
-                        <p><strong>✋ <span data-i18n="alerts.dailyLimitReached">24 Saatlik Limit Doldu</span></strong></p>
-                        <p id="limitReachedDesc" data-i18n="alerts.dailyLimitDesc">Son 24 saatte limitinizi doldurdunuz.</p>
+                        <p><strong>✋ <span data-i18n="alerts.dailyLimitReached">24 Hour Limit Reached</span></strong></p>
+                        <p id="limitReachedDesc" data-i18n="alerts.dailyLimitDesc">You have reached your daily unfollow limit. Please wait 24 hours for a new session.</p>
                         <p id="limitUpgradeHint" class="upgrade-hint" style="display: none;">
-                            ⭐ <span data-i18n="alerts.upgradeHint">Daha fazlası için Premium'a geçin</span>
+                            ⭐ <span data-i18n="alerts.upgradeHint">Upgrade to Premium for 500 unfollows/day</span>
                         </p>
                     </div>
                     <section id="unfollowConfirmation" class="unfollow-confirmation"
                         aria-labelledby="unfollowConfirmationTitle" hidden>
-                        <h3 id="unfollowConfirmationTitle" data-i18n="scan.confirmTitle">Otomatik takipten çıkma başlasın mı?</h3>
-                        <p class="scan-caption" data-i18n="scan.confirmHint">Onay verdiğinde, eklenti filtrelerine göre gerçek takipten çıkma işlemlerine başlar.</p>
+                        <h3 id="unfollowConfirmationTitle" data-i18n="scan.confirmTitle">Start automatic unfollowing?</h3>
+                        <p class="scan-caption" data-i18n="scan.confirmHint">Confirming starts changing who you follow based on your active filters.</p>
                         <div class="confirmation-actions">
                             <button id="cancelUnfollowBtn" class="btn btn-outline" type="button"
-                                data-i18n="scan.cancel">Vazgeç</button>
+                                data-i18n="scan.cancel">Cancel</button>
                             <button id="confirmUnfollowBtn" class="btn btn-danger" type="button" disabled
-                                data-i18n="scan.confirm">Onayla ve başlat</button>
+                                data-i18n="scan.confirm">Confirm and start</button>
                         </div>
                     </section>
                 </div>
@@ -139,27 +139,27 @@
         <div class="tab-content" id="filters-tab" role="tabpanel" aria-labelledby="tab-filters" hidden>
 
             <section class="filter-section" aria-labelledby="keywordsTitle">
-                <h3 id="keywordsTitle">🔍 <span data-i18n="filters.keywordsTitle">Anahtar Kelimeler</span></h3>
-                <p class="filter-desc" data-i18n="filters.keywordsDesc">Bu kelimeleri içeren kullanıcılar atlanacak</p>
+                <h3 id="keywordsTitle">🔍 <span data-i18n="filters.keywordsTitle">Keywords</span></h3>
+                <p class="filter-desc" data-i18n="filters.keywordsDesc">Users whose name or username contains these keywords will be skipped</p>
                 <div class="input-group" role="group">
                     <input type="text" id="keywordInput"
                         data-i18n-placeholder="filters.keywordsPlaceholder"
-                        placeholder="Örn: crypto, nft, bot">
+                        placeholder="e.g. crypto, nft, bot">
                     <button id="addKeywordBtn" class="btn btn-primary" type="button"
-                        data-i18n="buttons.add">Ekle</button>
+                        data-i18n="buttons.add">Add</button>
                 </div>
                 <ul class="filter-list" id="keywordList" role="list"></ul>
             </section>
 
             <section class="filter-section" aria-labelledby="whitelistTitle">
                 <h3 id="whitelistTitle">⭐ <span data-i18n="filters.whitelistTitle">Whitelist</span></h3>
-                <p class="filter-desc" data-i18n="filters.whitelistDesc">Bu kullanıcılar asla takipten çıkarılmayacak</p>
+                <p class="filter-desc" data-i18n="filters.whitelistDesc">These users will never be unfollowed</p>
                 <div class="input-group" role="group">
                     <input type="text" id="whitelistInput"
                         data-i18n-placeholder="filters.whitelistPlaceholder"
-                        placeholder="@kullaniciadi">
+                        placeholder="@username">
                     <button id="addWhitelistBtn" class="btn btn-primary" type="button"
-                        data-i18n="buttons.add">Ekle</button>
+                        data-i18n="buttons.add">Add</button>
                 </div>
                 <ul class="filter-list" id="whitelistList" role="list"></ul>
             </section>
@@ -168,20 +168,20 @@
         <!-- Watch list tab -->
         <div class="tab-content" id="watch-tab" role="tabpanel" aria-labelledby="tab-watch" hidden>
             <section class="watch-section" aria-labelledby="watchTitle">
-                <h3 id="watchTitle">👁 <span data-i18n="watch.title">İzleme listesi</span></h3>
+                <h3 id="watchTitle">👁 <span data-i18n="watch.title">Watch list</span></h3>
                 <p class="watch-disclaimer filter-desc" data-i18n="watch.disclaimer"></p>
                 <p class="watch-partial-note filter-desc" data-i18n="watch.partialNote"></p>
                 <p id="watchSlotLimitHint" class="watch-slot-hint filter-desc" aria-live="polite"></p>
                 <div class="input-group" role="group">
                     <input type="text" id="watchUsernameInput" autocomplete="off" spellcheck="false"
                         data-i18n-placeholder="watch.usernamePlaceholder"
-                        placeholder="@kullaniciadi">
+                        placeholder="@username">
                     <button id="watchAddBtn" class="btn btn-primary" type="button"
-                        data-i18n="watch.addBtn">Ekle</button>
+                        data-i18n="watch.addBtn">Add</button>
                 </div>
                 <div class="watch-toolbar">
                     <button id="watchRefreshAllBtn" class="btn btn-secondary btn--small" type="button"
-                        data-i18n="watch.refreshAll">Tümünü yenile</button>
+                        data-i18n="watch.refreshAll">Refresh all</button>
                 </div>
                 <p id="watchMessage" class="watch-message" role="status" aria-live="polite" style="display: none;"></p>
                 <p id="watchListEmpty" class="watch-empty" data-i18n="watch.empty" style="display: none;"></p>
@@ -193,31 +193,31 @@
         <div class="tab-content" id="stats-tab" role="tabpanel" aria-labelledby="tab-stats" hidden>
             <div class="stats" role="region" aria-label="Statistics" data-i18n-aria="aria.statistics">
                 <div class="stat-item">
-                    <span class="stat-label" data-i18n="stats.dailyLimit">24 Saatlik Limit</span>
+                    <span class="stat-label" data-i18n="stats.dailyLimit">24 Hour Limit</span>
                     <span class="stat-value" id="sessionCount" aria-live="polite">—</span>
                     <div class="stat-progress" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
                         <div class="stat-progress-fill" id="sessionProgress"></div>
                     </div>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-label" data-i18n="stats.totalUnfollowed">Toplam Çıkarılan</span>
+                    <span class="stat-label" data-i18n="stats.totalUnfollowed">Total Unfollowed</span>
                     <span class="stat-value" id="totalCount" aria-live="polite">0</span>
                 </div>
             </div>
 
             <section class="stats-section" aria-labelledby="statsTitle">
-                <h3 id="statsTitle">📊 <span data-i18n="statsTab.last30Days">Son 30 Gün</span></h3>
+                <h3 id="statsTitle">📊 <span data-i18n="statsTab.last30Days">Last 30 Days</span></h3>
                 <div class="ct-chart" id="chart" role="img" aria-label="Unfollow statistics chart"
                     data-i18n-aria="aria.chartDescription"></div>
                 <button id="exportCsvBtn" class="btn btn-primary" type="button">📥
-                    <span data-i18n="buttons.exportCsv">CSV İndir</span>
+                    <span data-i18n="buttons.exportCsv">Export CSV</span>
                 </button>
-                <p id="exportCsvLock" class="export-lock-hint" style="display: none;" data-i18n="premium.exportLockHint">🔒 CSV indirme Premium özelliğidir</p>
+                <p id="exportCsvLock" class="export-lock-hint" style="display: none;" data-i18n="premium.exportLockHint">🔒 CSV export is a Premium feature — Upgrade to unlock</p>
             </section>
 
             <!-- Processed user list -->
             <div class="user-list-container" aria-labelledby="userListTitle">
-                <h3 id="userListTitle" data-i18n="userList.title">İşlenen Kullanıcılar</h3>
+                <h3 id="userListTitle" data-i18n="userList.title">Processed Users</h3>
                 <div class="user-list-empty" id="userListEmpty">
                     <span class="empty-icon" aria-hidden="true">👥</span>
                     <span data-i18n="userList.empty">No users processed yet</span>
@@ -227,17 +227,17 @@
 
             <div class="info">
                 <p class="last-run">
-                    <span data-i18n="info.lastRun">Son çalıştırma</span>: <span id="lastRun">-</span>
+                    <span data-i18n="info.lastRun">Last run</span>: <span id="lastRun">-</span>
                 </p>
             </div>
 
             <div class="history-actions">
                 <button id="undoBtn" class="btn btn-outline" style="display: none;" type="button">
-                    <span data-i18n="buttons.undo">Geri Al</span>
+                    <span data-i18n="buttons.undo">Undo</span>
                     (<span id="undoCount" aria-hidden="true">0</span>)
                 </button>
                 <button id="resetBtn" class="btn btn-outline" type="button"
-                    data-i18n="buttons.reset">İstatistikleri sıfırla</button>
+                    data-i18n="buttons.reset">Reset statistics</button>
             </div>
             <p id="historyStatus" class="scan-caption" role="status"></p>
         </div>
@@ -249,7 +249,7 @@
                 <!-- Status badge -->
                 <div class="premium-status" id="premiumStatus">
                     <span class="premium-badge premium-badge--free" id="premiumBadge"
-                        data-i18n="premium.freeBadge">Ücretsiz</span>
+                        data-i18n="premium.freeBadge">Free Plan</span>
                     <p class="premium-email" id="premiumEmail" style="display: none;"></p>
                 </div>
 
@@ -257,41 +257,41 @@
                 <div class="premium-features" id="featureTable">
                     <div class="feature-row feature-row--header">
                         <span class="feature-label"></span>
-                        <span class="feature-col-header" data-i18n="premium.colFree">Ücretsiz</span>
+                        <span class="feature-col-header" data-i18n="premium.colFree">Free</span>
                         <span class="feature-col-header feature-col-header--premium" data-i18n="premium.colPremium">Premium</span>
                     </div>
                     <div class="feature-row">
-                        <span class="feature-label" data-i18n="premium.featureDailyLimit">Günlük Limit</span>
+                        <span class="feature-label" data-i18n="premium.featureDailyLimit">Daily Limit</span>
                         <span class="feature-free">10</span>
                         <span class="feature-premium">500</span>
                     </div>
                     <div class="feature-row">
-                        <span class="feature-label" data-i18n="premium.featureWatchSlots">İzleme listesi</span>
+                        <span class="feature-label" data-i18n="premium.featureWatchSlots">Watch list (accounts)</span>
                         <span class="feature-free">1</span>
                         <span class="feature-premium">10</span>
                     </div>
                     <div class="feature-row">
-                        <span class="feature-label" data-i18n="premium.featureUndo">Geri Alma</span>
+                        <span class="feature-label" data-i18n="premium.featureUndo">Undo Actions</span>
                         <span class="feature-free">✓</span>
                         <span class="feature-premium">✓</span>
                     </div>
                     <div class="feature-row">
-                        <span class="feature-label" data-i18n="premium.featureFilters">Filtreler</span>
+                        <span class="feature-label" data-i18n="premium.featureFilters">Filters &amp; Whitelist</span>
                         <span class="feature-free">✓</span>
                         <span class="feature-premium">✓</span>
                     </div>
                     <div class="feature-row">
-                        <span class="feature-label" data-i18n="premium.featureStats">İstatistikler</span>
+                        <span class="feature-label" data-i18n="premium.featureStats">Statistics</span>
                         <span class="feature-free">✓</span>
                         <span class="feature-premium">✓</span>
                     </div>
                     <div class="feature-row">
-                        <span class="feature-label" data-i18n="premium.featureExportCsv">CSV Dışa Aktarma</span>
+                        <span class="feature-label" data-i18n="premium.featureExportCsv">CSV Export</span>
                         <span class="feature-free feature-locked">🔒</span>
                         <span class="feature-premium">✓</span>
                     </div>
                     <div class="feature-row">
-                        <span class="feature-label" data-i18n="premium.featureSupport">Öncelikli Destek</span>
+                        <span class="feature-label" data-i18n="premium.featureSupport">Priority Support</span>
                         <span class="feature-free">—</span>
                         <span class="feature-premium">✓</span>
                     </div>
@@ -301,20 +301,20 @@
                 <div id="buyWrapper">
                     <a id="buyOnGumroadBtn" class="btn btn-primary btn-gumroad" href="#" target="_blank"
                         rel="noopener noreferrer">
-                        ⭐ <span data-i18n="premium.buyBtn">Gumroad'dan Satın Al — $1/ay</span>
+                        ⭐ <span data-i18n="premium.buyBtn">Buy on Gumroad — $1/mo</span>
                     </a>
-                    <p class="buy-hint" data-i18n="premium.buyHint">Satın aldıktan sonra e-posta ile gelen lisans anahtarını aşağıya girin</p>
+                    <p class="buy-hint" data-i18n="premium.buyHint">After purchase, enter the license key from your confirmation email below</p>
                 </div>
 
                 <!-- License activation form -->
                 <div class="license-form" id="licenseForm">
-                    <label class="license-label" for="licenseInput" data-i18n="premium.licenseLabel">Lisans Anahtarı</label>
+                    <label class="license-label" for="licenseInput" data-i18n="premium.licenseLabel">License Key</label>
                     <div class="input-group" role="group">
                         <input type="text" id="licenseInput" autocomplete="off" spellcheck="false"
                             data-i18n-placeholder="premium.licensePlaceholder"
-                            placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX">
+                            placeholder="Enter your Gumroad license key">
                         <button id="activateLicenseBtn" class="btn btn-primary" type="button"
-                            data-i18n="premium.activateBtn">Etkinleştir</button>
+                            data-i18n="premium.activateBtn">Activate</button>
                     </div>
                     <p class="license-status" id="licenseStatus" aria-live="polite" style="display: none;"></p>
                 </div>
@@ -322,11 +322,11 @@
                 <!-- Deactivate (shown when premium is active) -->
                 <div id="deactivateWrapper" style="display: none;">
                     <button id="deactivateLicenseBtn" class="btn btn-secondary btn--small" type="button"
-                        data-i18n="premium.deactivateBtn">Lisansı Kaldır</button>
+                        data-i18n="premium.deactivateBtn">Remove License</button>
                     <p class="subscription-manage-note">
                         <a id="manageSubscriptionLink" href="#" target="_blank" rel="noopener noreferrer"
-                            data-i18n="premium.manageSubscriptionLink">Aboneliği Yönet</a>
-                        <span data-i18n="premium.manageSubscriptionHint"> linkiyle Gumroad aboneliğini iptal edebilirsiniz.</span>
+                            data-i18n="premium.manageSubscriptionLink">Manage Subscription</a>
+                        <span data-i18n="premium.manageSubscriptionHint"> on Gumroad to cancel your monthly billing.</span>
                     </p>
                 </div>
 

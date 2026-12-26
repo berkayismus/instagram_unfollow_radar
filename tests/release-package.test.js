@@ -121,26 +121,46 @@ test('all locales expose the same translation keys', () => {
     }
 });
 
-test('regional browser languages resolve to a supported popup language', async () => {
+test('popup language follows the browser and falls back to English', async () => {
     const html = fs.readFileSync(path.join(root, 'src/popup/popup.html'), 'utf8');
     const options = [...html.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]);
     assert.deepEqual([...options].sort(), [...languages].sort());
 
     const source = fs.readFileSync(path.join(root, 'src/shared/i18n.js'), 'utf8');
-    const detect = uiLanguage => vm.runInNewContext(source + '\nI18n;', {
-        Constants: { STORAGE_KEYS: { LANGUAGE: 'language' } },
-        chrome: {
-            i18n: { getUILanguage: () => uiLanguage },
-            runtime: { getURL: file => path.join(root, file) },
-            storage: { local: { get: async () => ({}) } }
-        },
-        document: { documentElement: {}, getElementById: () => null, querySelectorAll: () => [] },
-        fetch: async file => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(file, 'utf8')) })
-    }).init();
+    const open = async (uiLanguage, { saved = {}, missing } = {}) => {
+        const i18n = vm.runInNewContext(source + '\nI18n;', {
+            Constants: { STORAGE_KEYS: { LANGUAGE: 'language' } },
+            chrome: {
+                i18n: { getUILanguage: () => uiLanguage },
+                runtime: { getURL: file => path.join(root, file) },
+                storage: { local: { get: async () => saved } }
+            },
+            console: { error() {} },
+            document: { documentElement: {}, getElementById: () => null, querySelectorAll: () => [] },
+            fetch: async file => ({
+                ok: !missing || !file.endsWith(missing),
+                json: async () => JSON.parse(fs.readFileSync(file, 'utf8'))
+            })
+        });
+        await i18n.init();
+        return [i18n.getLocale(), i18n.t('tabs.main')];
+    };
     for (const [uiLanguage, expected] of [
-        ['es', 'es'], ['es-419', 'es'], ['es-MX', 'es'], ['fr', 'fr'], ['fr-CA', 'fr'], ['de-AT', 'de']
+        ['es', 'es'], ['es-419', 'es'], ['es-MX', 'es'], ['fr', 'fr'], ['fr-CA', 'fr'], ['de-AT', 'de'],
+        ['tr', 'tr'], ['tr-TR', 'tr'], ['it', 'en'], ['ar', 'en'], ['pt-PT', 'en'], ['', 'en']
     ]) {
-        assert.equal(await detect(uiLanguage), expected, uiLanguage);
+        assert.equal((await open(uiLanguage))[0], expected, uiLanguage);
+    }
+    assert.equal((await open('it', { saved: { language: 'tr' } }))[0], 'tr');
+    assert.deepEqual(await open('es', { missing: 'es.json' }), ['en', 'Results']);
+});
+
+test('static popup text matches the English default', () => {
+    const html = fs.readFileSync(path.join(root, 'src/popup/popup.html'), 'utf8');
+    const english = flatten(JSON.parse(fs.readFileSync(path.join(root, 'locales/en.json'), 'utf8')));
+    assert.match(html, /<html lang="en">/);
+    for (const [, key, text] of html.matchAll(/data-i18n="([\w.]+)"[^>]*>([^<]*)<\//g)) {
+        if (text.trim()) assert.equal(text.replaceAll('&amp;', '&'), english[key], key);
     }
 });
 

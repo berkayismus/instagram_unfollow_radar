@@ -186,7 +186,7 @@ const Constants = (function () {
         LOCALES: {
             TR:      'tr',
             EN:      'en',
-            DEFAULT: 'tr'
+            DEFAULT: 'en'
         }
     });
 })();

@@ -7,7 +7,8 @@
 const I18n = (function () {
     'use strict';
 
-    let currentLocale = 'tr';
+    const defaultLocale = 'en';
+    let currentLocale = defaultLocale;
     let translations = {};
     const supportedLocales = ['tr', 'en', 'de', 'pt-BR', 'es', 'fr'];
     const translationCache = {};
@@ -25,7 +26,10 @@ const I18n = (function () {
             return true;
         } catch (error) {
             console.error(`Failed to load translations for ${locale}:`, error);
-            if (locale !== 'tr') return loadTranslations('tr');
+            if (locale !== defaultLocale) {
+                currentLocale = defaultLocale;
+                return loadTranslations(defaultLocale);
+            }
             return false;
         }
     }
@@ -73,10 +77,10 @@ const I18n = (function () {
             currentLocale = data[Constants.STORAGE_KEYS.LANGUAGE];
         } else {
             // No saved preference — detect from browser/system UI language
-            const uiLang = (chrome.i18n.getUILanguage() || 'tr').toLowerCase();
+            const uiLang = (chrome.i18n.getUILanguage() || defaultLocale).toLowerCase();
             const exactLocale = supportedLocales.find(locale => locale.toLowerCase() === uiLang);
             const baseLocale = uiLang.split('-')[0];
-            currentLocale = exactLocale || (supportedLocales.includes(baseLocale) ? baseLocale : 'tr');
+            currentLocale = exactLocale || (supportedLocales.includes(baseLocale) ? baseLocale : defaultLocale);
         }
         await loadTranslations(currentLocale);
         applyTranslations();
