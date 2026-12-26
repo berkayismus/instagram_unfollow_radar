@@ -191,3 +191,48 @@ test('API diagnostics are account-scoped and exclude response or user data', asy
     assert.equal(restored.reason, 'html_response');
     assert.equal(restored.status, 200);
 });
+
+test('completed scans report lost followers by ID, per account', async () => {
+    const { constants, accountStorage, contentStorage } = loadStorageStack();
+    const { FOLLOWER_BASELINE, LOST_FOLLOWERS } = constants.STORAGE_KEYS;
+    const read = async (key, userId) => (await accountStorage.get(key, userId))[key];
+
+    await contentStorage.saveFollowerScan([['1', 'stays'], ['2', 'leaves'], ['3', 'old_name']], 'a');
+    const first = await read(LOST_FOLLOWERS, 'a');
+    assert.equal(first.since, null);
+    assert.equal(first.usernames.length, 0);
+
+    await contentStorage.saveFollowerScan([['1', 'stays'], ['3', 'new_name'], ['4', 'joins']], 'a');
+    const second = await read(LOST_FOLLOWERS, 'a');
+    assert.deepEqual([...second.usernames], ['leaves']);
+    assert.equal(second.since, first.until);
+
+    assert.equal(await read(LOST_FOLLOWERS, 'b'), undefined);
+    await contentStorage.saveFollowerScan([['9', 'other']], 'b');
+    assert.equal((await read(LOST_FOLLOWERS, 'b')).since, null);
+
+    await contentStorage.saveFollowerScan([], 'a');
+    assert.deepEqual(await read(LOST_FOLLOWERS, 'a'), second, 'an empty answer is not a comparison');
+    assert.deepEqual(Object.keys((await read(FOLLOWER_BASELINE, 'a')).followers), ['1', '3', '4']);
+});
+
+test('a full storage keeps the old follower baseline and still reports the comparison', async () => {
+    let full = false;
+    const { constants, accountStorage, contentStorage } = loadStorageStack({}, {
+        beforeSet: async values => {
+            if (full && Object.keys(values).some(key => key.startsWith('igFollowerBaseline'))) {
+                throw new Error('QUOTA_BYTES quota exceeded');
+            }
+        }
+    });
+    const { FOLLOWER_BASELINE, LOST_FOLLOWERS } = constants.STORAGE_KEYS;
+    accountStorage.setScope('a');
+    await contentStorage.saveFollowerScan([['1', 'one'], ['2', 'two']], 'a');
+    full = true;
+    await contentStorage.saveFollowerScan([['1', 'one']], 'a');
+
+    const data = await accountStorage.get([FOLLOWER_BASELINE, LOST_FOLLOWERS]);
+    assert.deepEqual(Object.keys(data[FOLLOWER_BASELINE].followers), ['1', '2']);
+    assert.deepEqual([...data[LOST_FOLLOWERS].usernames], ['two']);
+    assert.equal(data[LOST_FOLLOWERS].baselineSaved, false);
+});

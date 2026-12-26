@@ -150,6 +150,43 @@ const IGRadarStorage = (function() {
         }, userId);
     }
 
+    /**
+     * Compares the follower list of a completed scan with the previous completed
+     * one, then makes it the new baseline. Accounts are matched by ID, so a
+     * username change is not reported. Callers must never pass a partial list.
+     *
+     * @param {Array<[string, string]>} followers - [id, username] pairs
+     * @param {string} userId
+     */
+    async function saveFollowerScan(followers, userId) {
+        const data = await IGRadarAccountStorage.get(SK.FOLLOWER_BASELINE, userId);
+        const previous = data[SK.FOLLOWER_BASELINE];
+        const known = Object.entries(previous?.followers || {});
+        // An empty answer after a filled list is far more likely a bad response.
+        if (!followers.length && known.length) return;
+
+        const current = Object.fromEntries(followers);
+        const until = Date.now();
+        const result = {
+            since: previous?.completedAt ?? null,
+            until,
+            usernames: known.filter(([id]) => !Object.hasOwn(current, id)).map(([, name]) => name),
+            baselineSaved: true
+        };
+        try {
+            await IGRadarAccountStorage.set({
+                [SK.FOLLOWER_BASELINE]: { completedAt: until, followers: current },
+                [SK.LOST_FOLLOWERS]: result
+            }, userId);
+        } catch (err) {
+            // Usually the storage quota. The old baseline stays valid for the next scan.
+            console.warn('[IGRadar] Could not save the follower baseline:', err);
+            await IGRadarAccountStorage.set({
+                [SK.LOST_FOLLOWERS]: { ...result, baselineSaved: false }
+            }, userId);
+        }
+    }
+
     async function getWhitelist(userId) {
         const data = await IGRadarAccountStorage.get(SK.WHITELIST, userId);
         return data[SK.WHITELIST] || {};
@@ -237,6 +274,7 @@ const IGRadarStorage = (function() {
         saveRunCheckpoint,
         clearRunCheckpoint,
         saveScanSnapshot,
+        saveFollowerScan,
         getWhitelist,
         getRunActivity,
         addRunActivity,

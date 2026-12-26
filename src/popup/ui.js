@@ -64,6 +64,11 @@ const IGRadarUI = (function() {
         el.scanSummaryDate    = document.getElementById('scanSummaryDate');
         el.scanZeroResults    = document.getElementById('scanZeroResults');
         el.scanUsers          = document.getElementById('scanUsers');
+        el.lostFollowers      = document.getElementById('lostFollowers');
+        el.lostFollowersSummary = document.getElementById('lostFollowersSummary');
+        el.lostFollowersList  = document.getElementById('lostFollowersList');
+        el.lostFollowersNote  = document.getElementById('lostFollowersNote');
+        el.lostFollowersStorage = document.getElementById('lostFollowersStorage');
         el.reviewPrompt       = document.getElementById('reviewPrompt');
         el.openReviewBtn      = document.getElementById('openReviewBtn');
         el.dismissReviewBtn   = document.getElementById('dismissReviewBtn');
@@ -334,13 +339,60 @@ const IGRadarUI = (function() {
         applyTheme(data[Constants.STORAGE_KEYS.THEME] || Constants.THEMES.LIGHT);
     }
 
+    function formatScanDate(timestamp) {
+        return new Date(timestamp).toLocaleString(I18n.getLocale(), {
+            dateStyle: 'short',
+            timeStyle: 'short'
+        });
+    }
+
+    /** @returns {HTMLElement[]} the initial badge and profile link of a result row */
+    function createProfileCells(username) {
+        const link = document.createElement('a');
+        link.href = `https://www.instagram.com/${encodeURIComponent(username)}/`;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = `@${username}`;
+        const initial = createElement('span', {
+            className: 'scan-user-initial',
+            ariaHidden: 'true'
+        }, username[0]?.toLocaleUpperCase(I18n.getLocale()) || '');
+        return [initial, link];
+    }
+
+    /**
+     * Shows who left the follower list between the last two completed scans.
+     * @param {{since: number|null, until: number, usernames: string[], baselineSaved: boolean}} [result]
+     */
+    function renderLostFollowers(result) {
+        el.lostFollowers.hidden = !hasSnapshot;
+        const usernames = result?.usernames || [];
+        const compared = !!result?.since;
+        const summaryKey = compared ? (usernames.length ? 'lost.found' : 'lost.none')
+            : result?.baselineSaved ? 'lost.baseline' : 'lost.pending';
+        el.lostFollowersSummary.textContent = I18n.t(summaryKey, compared ? {
+            count: usernames.length,
+            from: formatScanDate(result.since),
+            to: formatScanDate(result.until)
+        } : {});
+        const rows = document.createDocumentFragment();
+        for (const username of usernames) {
+            const item = document.createElement('li');
+            item.append(...createProfileCells(username));
+            rows.append(item);
+        }
+        el.lostFollowersList.replaceChildren(rows);
+        el.lostFollowersNote.hidden = !usernames.length;
+        el.lostFollowersStorage.hidden = result?.baselineSaved !== false;
+    }
+
     async function loadScanResults({ focusUsername } = {}) {
         const version = ++scanResultsVersion;
         const {
-            SCAN_SNAPSHOT, WHITELIST, KEYWORDS, REVIEW_PROMPT_ANSWERED
+            SCAN_SNAPSHOT, LOST_FOLLOWERS, WHITELIST, KEYWORDS, REVIEW_PROMPT_ANSWERED
         } = Constants.STORAGE_KEYS;
         const data = await IGRadarAccountStorage.get([
-            SCAN_SNAPSHOT, WHITELIST, KEYWORDS, REVIEW_PROMPT_ANSWERED
+            SCAN_SNAPSHOT, LOST_FOLLOWERS, WHITELIST, KEYWORDS, REVIEW_PROMPT_ANSWERED
         ]);
         if (version !== scanResultsVersion) return;
         const snapshot = data[SCAN_SNAPSHOT];
@@ -365,25 +417,14 @@ const IGRadarUI = (function() {
         if (!hasCandidates) setUnfollowConfirmation(false);
         el.scanSummaryCount.textContent = snapshot ? I18n.t('scan.resultCount', { count: eligible }) : '';
         el.scanSummaryDate.textContent = snapshot ? I18n.t('scan.lastScan', {
-            date: new Date(snapshot.completedAt).toLocaleString(I18n.getLocale(), {
-                dateStyle: 'short',
-                timeStyle: 'short'
-            })
+            date: formatScanDate(snapshot.completedAt)
         }) : '';
+        renderLostFollowers(data[LOST_FOLLOWERS]);
         const listScroll = el.scanUsers.scrollTop;
         const users = document.createDocumentFragment();
         let focusButton;
         for (const { username } of candidates) {
             const item = document.createElement('li');
-            const link = document.createElement('a');
-            link.href = `https://www.instagram.com/${encodeURIComponent(username)}/`;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.textContent = `@${username}`;
-            const initial = createElement('span', {
-                className: 'scan-user-initial',
-                ariaHidden: 'true'
-            }, username[0]?.toLocaleUpperCase(I18n.getLocale()) || '');
             const protectedUser = IGRadarFilters.isWhitelisted(username, whitelist);
             const button = createElement('button', {
                 className: protectedUser ? 'scan-whitelist is-protected' : 'scan-whitelist',
@@ -400,7 +441,7 @@ const IGRadarUI = (function() {
             } else {
                 button.addEventListener('click', () => IGRadarEvents.handleAddToWhitelistFromList(username, button));
             }
-            item.append(initial, link, button);
+            item.append(...createProfileCells(username), button);
             users.append(item);
             if (username === focusUsername) focusButton = button;
         }

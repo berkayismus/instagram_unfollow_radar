@@ -24,6 +24,8 @@ window.IGRadarAccountStorage = (function() {
         SK.RUN_CHECKPOINT,
         SK.SCAN_CHECKPOINT,
         SK.SCAN_SNAPSHOT,
+        SK.FOLLOWER_BASELINE,
+        SK.LOST_FOLLOWERS,
         SK.RUN_ACTIVITY,
         SK.API_DIAGNOSTIC
     ]);
@@ -88,10 +90,11 @@ window.IGRadarAccountStorage = (function() {
             ...OBSOLETE_BATCH_KEYS,
             ...OBSOLETE_BATCH_KEYS.map(key => `${key}::account::${encodeURIComponent(currentUserId)}`)
         ]);
+        const migrated = await chrome.storage.local.get([markerKey]);
+        if (migrated[markerKey]) return false;
         const logicalKeys = Array.from(SCOPED_KEYS);
         const physicalKeys = logicalKeys.map(key => physicalKey(key));
-        const data = await chrome.storage.local.get([markerKey, ...logicalKeys, ...physicalKeys]);
-        if (data[markerKey]) return false;
+        const data = await chrome.storage.local.get([...logicalKeys, ...physicalKeys]);
 
         const writes = { [markerKey]: true };
         const legacyKeys = logicalKeys.filter(key => data[key] !== undefined);

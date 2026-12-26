@@ -124,6 +124,8 @@ const Constants = (function () {
             RUN_CHECKPOINT:   'igRunCheckpoint',
             SCAN_CHECKPOINT:  'igScanCheckpoint',
             SCAN_SNAPSHOT:    'igScanSnapshot',
+            FOLLOWER_BASELINE: 'igFollowerBaseline',
+            LOST_FOLLOWERS:   'igLostFollowers',
             RUN_ACTIVITY:     'igRunActivity',
             API_DIAGNOSTIC:   'igApiDiagnostic'
         },

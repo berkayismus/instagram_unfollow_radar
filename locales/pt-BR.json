@@ -147,6 +147,15 @@
         "unfollowCompleted": "Operação concluída. Atualize a lista para ver os resultados.",
         "resumeSaved": "O progresso da análise foi salvo."
     },
+    "lost": {
+        "title": "Deixaram de seguir você",
+        "pending": "A próxima análise completa salva sua lista de seguidores. A análise seguinte mostra quem saiu dela.",
+        "baseline": "Sua lista de seguidores foi salva como ponto de partida. A próxima análise completa vai mostrar quem saiu dela.",
+        "found": "Contas que saíram da sua lista de seguidores entre {from} e {to}: {count}",
+        "none": "Ninguém saiu da sua lista de seguidores entre {from} e {to}.",
+        "note": "Contas desativadas ou excluídas e seguidores que você removeu também podem aparecer aqui.",
+        "storageFull": "Não foi possível salvar sua lista de seguidores; o armazenamento do navegador pode estar cheio. Os outros resultados da análise foram mantidos."
+    },
     "review": {
         "title": "Avalie a extensão",
         "text": "Sua avaliação na Chrome Web Store ajuda outras pessoas a decidir se querem usar a extensão.",
@@ -171,7 +180,7 @@
         "item5": "O limite diário é renovado a cada 24 horas"
     },
     "messages": {
-        "confirmReset": "Quer mesmo zerar todas as estatísticas?",
+        "confirmReset": "Quer mesmo zerar todas as estatísticas e a lista de seguidores salva para comparação?",
         "runAlreadyActive": "A automação já está em execução em outra aba do Instagram",
         "confirmReload": "A extensão ainda não foi carregada. Quer recarregar a página?",
         "noUndoAction": "Nenhuma ação para desfazer",

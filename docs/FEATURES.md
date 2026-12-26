@@ -10,6 +10,7 @@ Bu belge ürün davranışının kısa özetidir. Teknik ayrıntılar için [TEC
 - Gerçek işlemler arasında 5–10 saniye rastgele gecikme uygulanır.
 - Tarama aşaması, sayfa imleci ve işlem kuyruğu yerelde saklanır. Instagram hız sınırı bildirirse kullanıcı aynı düğmeyle devam eder.
 - Liste taraması takip durumunu değiştirmez. Açılışta ve filtre değişikliklerinde son tamamlanan liste cihazdan gösterilir. Otomatik takipten çıkma ayrı bir onayla başlar.
+- Tamamlanan her liste taraması, takipçi listesini aynı hesabın önceki tam taramasıyla karşılaştırır ve listeden çıkanları iki tarama tarihiyle gösterir. İlk tam tarama yalnızca başlangıç noktasıdır. Kullanıcı adı değişikliği ayrılma sayılmaz; dondurulan, silinen veya kullanıcının çıkardığı hesaplar da listede görünebilir. Tüm planlarda ücretsizdir ve takip durumunu değiştirmez.
 - Popup yeniden açıldığında canlı durum ve son 50 işlenen kullanıcı geri yüklenir; popup’ı kapatmak otomasyonu durdurmaz.
 - Ücretsiz plan 10, Premium plan 500 gerçek unfollow ile sınırlıdır; pencere 24 saattir.
 - Otomasyon günlük kotaya veya güvenli durdurma koşuluna kadar ek onay istemeden devam eder.
@@ -18,6 +19,7 @@ Bu belge ürün davranışının kısa özetidir. Teknik ayrıntılar için [TEC
 ## Güvenlik
 
 - Eksik takipçi taraması hiçbir unfollow yapmadan sona erer.
+- Eksik, durdurulmuş veya hız sınırına takılmış tarama takipçi karşılaştırmasını ve kayıtlı listeyi değiştirmez.
 - Aynı anda yalnızca bir Instagram sekmesi otomasyon çalıştırabilir.
 - Aktif Instagram hesabı değişirse süreç durur.
 - Giriş/challenge gereksinimi, rate-limit, ağ, sunucu ve geçersiz API yanıtları ayrı sınıflandırılır; bekleyen kuyruk hata halinde korunur.

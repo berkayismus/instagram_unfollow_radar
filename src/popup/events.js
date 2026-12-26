@@ -169,10 +169,15 @@ const IGRadarEvents = (function() {
             [Constants.STORAGE_KEYS.UNFOLLOW_HISTORY]: [],
             [Constants.STORAGE_KEYS.RUN_ACTIVITY]:     []
         });
+        await IGRadarAccountStorage.remove([
+            Constants.STORAGE_KEYS.FOLLOWER_BASELINE,
+            Constants.STORAGE_KEYS.LOST_FOLLOWERS
+        ]);
         IGRadarUI.el.totalCount.textContent          = '0';
         IGRadarUI.el.lastRun.textContent             = '-';
         IGRadarUI.clearUserList();
         await IGRadarUI.loadStats();
+        await IGRadarUI.loadScanResults();
         IGRadarUI.el.historyStatus.textContent = I18n.t('status.reset');
     }
 

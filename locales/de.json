@@ -147,6 +147,15 @@
         "unfollowCompleted": "Vorgang abgeschlossen. Aktualisiere die Liste für aktuelle Ergebnisse.",
         "resumeSaved": "Der Scan-Fortschritt wurde gespeichert."
     },
+    "lost": {
+        "title": "Folgen dir nicht mehr",
+        "pending": "Der nächste vollständige Scan speichert deine Followerliste. Der Scan danach zeigt, wer nicht mehr darauf steht.",
+        "baseline": "Deine Followerliste wurde als Ausgangspunkt gespeichert. Der nächste vollständige Scan zeigt, wer nicht mehr darauf steht.",
+        "found": "Konten, die zwischen {from} und {to} aus deiner Followerliste verschwunden sind: {count}",
+        "none": "Zwischen {from} und {to} ist niemand aus deiner Followerliste verschwunden.",
+        "note": "Auch deaktivierte oder gelöschte Konten und von dir entfernte Follower können hier erscheinen.",
+        "storageFull": "Deine Followerliste konnte nicht gespeichert werden; möglicherweise ist der Browserspeicher voll. Die übrigen Scan-Ergebnisse bleiben erhalten."
+    },
     "review": {
         "title": "Erweiterung bewerten",
         "text": "Deine Rezension im Chrome Web Store hilft anderen bei der Entscheidung, ob sie die Erweiterung nutzen.",
@@ -171,7 +180,7 @@
         "item5": "Das Tageslimit setzt sich alle 24 Stunden zurück"
     },
     "messages": {
-        "confirmReset": "Alle Statistiken werden zurückgesetzt. Sind Sie sicher?",
+        "confirmReset": "Alle Statistiken und die für den Vergleich gespeicherte Followerliste werden zurückgesetzt. Sind Sie sicher?",
         "runAlreadyActive": "Die Automatisierung läuft bereits in einem anderen Instagram-Tab",
         "confirmReload": "Erweiterung ist noch nicht geladen. Seite neu laden?",
         "noUndoAction": "Keine Aktion zum Rückgängig machen",

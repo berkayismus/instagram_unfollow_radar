@@ -95,6 +95,34 @@ const IGRadarAutomation = (function() {
         await IGRadarStorage.clearRunCheckpoint(state.scanOnly, state.runUserId);
     }
 
+    /**
+     * Followers are kept as an ID → username map. Names are only stored for list
+     * scans, which compare them with the previous scan.
+     */
+    function followersToCheckpoint(followers, state) {
+        return {
+            followerIds: Array.from(followers.keys()),
+            ...(state.scanOnly && { followerNames: Array.from(followers.values()) })
+        };
+    }
+
+    function followersFromCheckpoint(checkpoint) {
+        const names = checkpoint.followerNames || [];
+        return new Map((checkpoint.followerIds || []).map((id, index) => [id, names[index]]));
+    }
+
+    /** The scan result is already saved here, so a failure must not lose it. */
+    async function compareFollowers(followers, userId) {
+        const entries = Array.from(followers);
+        // Checkpoints written before 1.3.5 have no names; wait for the next full scan.
+        if (entries.some(([, name]) => typeof name !== 'string')) return;
+        try {
+            await IGRadarStorage.saveFollowerScan(entries, userId);
+        } catch (err) {
+            console.warn('[IGRadar] Follower comparison failed:', err);
+        }
+    }
+
     async function publishProcessedUser(username, action) {
         const data = { username, action, timestamp: Date.now() };
         try {
@@ -164,17 +192,17 @@ const IGRadarAutomation = (function() {
     // ─── PHASE 1 ──────────────────────────────────────────────────────────────
 
     /**
-     * Downloads every page of the followers list and collects all PKs into a Set.
+     * Downloads every page of the followers list and maps every PK to its username.
      * Reports progress via SCANNING status messages.
      *
      * @param {string}      userId
      * @param {Object}      state
      * @param {Function}    sendStatus
-     * @returns {Promise<Set<string>>}
+     * @returns {Promise<Map<string, string>>}
      */
     async function buildFollowerSet(userId, state, sendStatus, checkpoint) {
         const canResume   = checkpoint && checkpoint.phase === 'followers';
-        const followerSet = new Set(canResume ? checkpoint.followerIds || [] : []);
+        const followerSet = canResume ? followersFromCheckpoint(checkpoint) : new Map();
         if (canResume && checkpoint.followersComplete) return followerSet;
         let cursor        = canResume ? checkpoint.followerCursor || null : null;
         const signal      = state.abortController && state.abortController.signal;
@@ -193,11 +221,11 @@ const IGRadarAutomation = (function() {
             if (cursor && result.nextCursor === cursor) throw new IncompleteFollowerScanError();
             if (!state.isRunning || (signal && signal.aborted)) break;
 
-            result.users.forEach(u => followerSet.add(String(u.pk || u.id)));
+            result.users.forEach(u => followerSet.set(String(u.pk || u.id), u.username || ''));
             cursor = result.nextCursor;
             await persistCheckpoint(state, {
                 phase:          'followers',
-                followerIds:    Array.from(followerSet),
+                ...followersToCheckpoint(followerSet, state),
                 followerCursor: cursor,
                 followersComplete: !cursor
             });
@@ -219,7 +247,7 @@ const IGRadarAutomation = (function() {
      *
      * @param {string}      userId
      * @param {string|null} cursor
-     * @param {Set<string>} followerSet
+     * @param {Map<string, string>} followerSet
      * @param {Object}      state
      * @param {Function}    sendStatus
      * @param {number}      totalScanned - cumulative users checked so far (for display)
@@ -316,12 +344,12 @@ const IGRadarAutomation = (function() {
         const checkpoint = state.runCheckpoint;
         try {
             if (checkpoint && checkpoint.phase === 'following') {
-                followerSet = new Set(checkpoint.followerIds || []);
+                followerSet = followersFromCheckpoint(checkpoint);
             } else {
                 followerSet = await buildFollowerSet(userId, state, sendStatus, checkpoint);
                 await persistCheckpoint(state, {
                     phase:              'following',
-                    followerIds:        Array.from(followerSet),
+                    ...followersToCheckpoint(followerSet, state),
                     followerCursor:     null,
                     followingCursor:    null,
                     hasMore:            true,
@@ -433,8 +461,16 @@ const IGRadarAutomation = (function() {
                 if (hasMore) continue;
                 if (!state.isRunning) return;
                 assertActiveAccount(state);
-                await IGRadarStorage.saveScanSnapshot(state.unfollowQueue, userId);
+                try {
+                    await IGRadarStorage.saveScanSnapshot(state.unfollowQueue, userId);
+                } catch (err) {
+                    // The scan is complete, so its checkpoint can make room for the result.
+                    console.warn('[IGRadar] Retrying the scan result without its checkpoint:', err);
+                    await clearCheckpoint(state);
+                    await IGRadarStorage.saveScanSnapshot(state.unfollowQueue, userId);
+                }
                 await clearCheckpoint(state);
+                await compareFollowers(followerSet, userId);
                 if (!state.isRunning) return;
                 state.isRunning = false;
                 sendStatus(Constants.STATUS.COMPLETED, { scanOnly: true });

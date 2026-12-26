@@ -42,6 +42,15 @@ Content dosyaları `manifest.json` sırasıyla klasik script olarak yüklenir; I
 
 Takipçi taraması eksik kalırsa unfollow aşamasına geçilmez. **Listeyi tara** ve **Listeyi yenile**, iki listeyi salt okunur olarak tarar ve tamamlandığında filtrelenmemiş adayları tarih bilgisiyle hesap bazında saklar. Sonuçlar açılışta ve filtre değişikliklerinde yerelde işlenir. Otomatik takipten çıkma ayrı bir onay ile başlar. Liste taraması ve unfollow işlemleri ayrı checkpoint’ler kullanır. Hız sınırında ilerleme saklanır, varsa `Retry-After` süresince Instagram istekleri engellenir ve kullanıcı işlemi yeniden başlatır. Checkpoint’ler 24 saat içinde aynı hesapta sürdürülür. Popup kapanınca content script çalışmaya devam eder. Yorum kartı yalnızca kayıtlı bir tamamlanmış tarama varken ve son işlem duraklatılmamış, durdurulmamış veya hata almamışken görünür. **Durdur**, gerçek işlem kuyruğunun checkpoint’ini siler ve liste taraması checkpoint’ini korur.
 
+## Takipçi karşılaştırması
+
+- Yalnızca `scanOnly` tarama tüm sayfalarıyla tamamlandığında çalışır; ek Instagram isteği göndermez.
+- `igFollowerBaseline`, son tam taramanın tarihini ve `{ id: kullanıcı adı }` eşlemesini tutar. Karşılaştırma ID ile yapılır.
+- `igLostFollowers`, iki tarama tarihini (`since`, `until`) ve listeden çıkan kullanıcı adlarını tutar. Popup yalnızca bu küçük kaydı okur. İki anahtar tek yazmada güncellenir.
+- Dolu bir listeden sonra gelen boş takipçi yanıtı güvenilmez sayılır ve karşılaştırılmaz.
+- Baseline yazılamazsa (ör. depolama kotası) önceki baseline ve tarama sonucu korunur, `baselineSaved: false` ile popup’ta bildirilir.
+- 1.3.5 öncesinde başlamış, kullanıcı adı içermeyen checkpoint’ten devam eden tarama karşılaştırılmaz.
+
 ## Çalışma kilidi
 
 - Service worker kilit işlemlerini seri yürütür.
@@ -79,7 +88,7 @@ API katmanı hataları `auth_required`, `challenge_required`, `rate_limit`, `net
 | Premium kota | 500 / 24 saat |
 | Undo kuyruğu | 10 |
 
-İstatistik sıfırlama toplam/son çalışma göstergesini, günlük istatistiği, unfollow geçmişini ve popup’taki işlenen kullanıcı aktivitesini temizler; 24 saatlik kota penceresini ve diğer ayarları değiştirmez.
+İstatistik sıfırlama toplam/son çalışma göstergesini, günlük istatistiği, unfollow geçmişini, popup’taki işlenen kullanıcı aktivitesini ve takipçi karşılaştırmasını (`igFollowerBaseline`, `igLostFollowers`) temizler; 24 saatlik kota penceresini ve diğer ayarları değiştirmez.
 
 ## Watchlist
 
@@ -103,10 +112,10 @@ Başlıca anahtarlar:
 | Premium | `igIsPremium`, `igLicenseKey`, `igLicenseEmail` |
 | Watchlist | `igWatchList` |
 | UI | `igTheme`, `igLanguage`, `igPopupActiveTab`, `igReviewPromptAnswered` |
-| Çalışma | `igRateLimitUntil`, `igActiveRunLock`, `igRunCheckpoint`, `igScanCheckpoint`, `igScanSnapshot`, `igRunActivity` |
+| Çalışma | `igRateLimitUntil`, `igActiveRunLock`, `igRunCheckpoint`, `igScanCheckpoint`, `igScanSnapshot`, `igFollowerBaseline`, `igLostFollowers`, `igRunActivity` |
 | Tanı | `igApiDiagnostic` |
 
-Instagram’a bağlı anahtarlar `::<account-id>` son ekiyle ayrı namespace’lerde tutulur. Kota, filtreler, geçmiş, undo, watchlist, checkpoint, popup aktivitesi ve API tanısı hesap kapsamındadır; tema, dil, popup sekmesi, yorum kartı yanıtı, lisans ve extension-geneli çalışma kilidi globaldir. API tanısı yalnızca kod, endpoint kategorisi, neden, HTTP durumu ve zaman içerir. Eski kapsamlandırılmamış veri, ilk görülen hesaba mevcut scoped veriyi ezmeden bir kez taşınır.
+Instagram’a bağlı anahtarlar `::<account-id>` son ekiyle ayrı namespace’lerde tutulur. Kota, filtreler, geçmiş, undo, watchlist, checkpoint, takipçi karşılaştırması, popup aktivitesi ve API tanısı hesap kapsamındadır; tema, dil, popup sekmesi, yorum kartı yanıtı, lisans ve extension-geneli çalışma kilidi globaldir. API tanısı yalnızca kod, endpoint kategorisi, neden, HTTP durumu ve zaman içerir. Eski kapsamlandırılmamış veri, ilk görülen hesaba mevcut scoped veriyi ezmeden bir kez taşınır.
 
 ## Mesajlaşma
 

@@ -147,6 +147,15 @@
         "unfollowCompleted": "İşlem tamamlandı. Güncel sonuçlar için listeyi yenile.",
         "resumeSaved": "Tarama ilerlemesi kaydedildi."
     },
+    "lost": {
+        "title": "Artık seni takip etmeyenler",
+        "pending": "Bir sonraki tam tarama takipçi listeni kaydeder. Ondan sonraki tarama, listeden kimlerin çıktığını gösterir.",
+        "baseline": "Takipçi listen başlangıç noktası olarak kaydedildi. Bir sonraki tam tarama, listeden kimlerin çıktığını gösterecek.",
+        "found": "{from} ile {to} arasında takipçi listenden çıkan hesap sayısı: {count}",
+        "none": "{from} ile {to} arasında takipçi listenden çıkan olmadı.",
+        "note": "Dondurulan veya silinen hesaplar ile senin çıkardığın takipçiler de burada görünebilir.",
+        "storageFull": "Takipçi listen kaydedilemedi; tarayıcının depolama alanı dolmuş olabilir. Geri takip etmeyenler sonucu korundu."
+    },
     "review": {
         "title": "Eklentiyi değerlendir",
         "text": "Chrome Web Store’daki yorumun, başkalarının eklentiyi kullanıp kullanmamaya karar vermesine yardımcı olur.",
@@ -171,7 +180,7 @@
         "item5": "Limit her 24 saatte bir sıfırlanır"
     },
     "messages": {
-        "confirmReset": "Tüm istatistikler sıfırlanacak. Emin misiniz?",
+        "confirmReset": "Tüm istatistikler ve karşılaştırma için kaydedilen takipçi listesi sıfırlanacak. Emin misiniz?",
         "runAlreadyActive": "Başka bir Instagram sekmesinde otomasyon zaten çalışıyor",
         "confirmReload": "Eklenti henüz yüklenmedi. Sayfayı yenilemek ister misiniz?",
         "noUndoAction": "Geri alınacak işlem yok",

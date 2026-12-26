@@ -377,6 +377,14 @@ body {
 }
 .unfollow-confirmation h3, .review-prompt h3 { font-size: 13px; }
 .unfollow-confirmation .scan-caption, .review-prompt .scan-caption { margin: 5px 0 10px; }
+.lost-followers {
+    border-top: 1px solid var(--border-color);
+    margin-top: 12px;
+    padding-top: 12px;
+}
+.lost-followers h3 { font-size: 15px; margin-bottom: 4px; }
+.lost-followers .user-list { margin: 8px 0; }
+.lost-followers .user-list:empty { display: none; }
 .review-prompt {
     margin-top: 12px;
     padding: 12px;
@@ -430,7 +438,7 @@ button {
 }
 
 .btn-outline:hover:not(:disabled) { background: var(--scan-accent-bg); }
-button:focus-visible, summary:focus-visible, .scan-results a:focus-visible {
+button:focus-visible, summary:focus-visible, .scan-user-list a:focus-visible {
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
 }
@@ -473,12 +481,12 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
     margin-bottom: 8px;
 }
 
-#scanUsers {
+.user-list.scan-user-list {
     max-height: 216px;
     scrollbar-width: thin;
 }
 
-#scanUsers a {
+.scan-user-list a {
     flex: 1 1 auto;
     min-width: 0;
     padding: 5px 0;
@@ -510,8 +518,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 #scanUsers .scan-whitelist.is-protected:hover:not(:disabled) { border-color: var(--primary-color); }
 .scan-whitelist-remove { margin-inline-start: 6px; font-size: 15px; line-height: 1; }
 
-#scanUsers a:hover { text-decoration: underline; }
-#scanUsers li {
+.scan-user-list a:hover { text-decoration: underline; }
+.user-list.scan-user-list li {
     min-height: 39px;
     padding: 4px 4px 4px 2px;
     margin: 0;

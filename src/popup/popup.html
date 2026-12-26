@@ -81,8 +81,16 @@
 
                 <div id="scanResults" class="scan-results" hidden>
                     <p id="scanZeroResults" class="scan-caption" hidden></p>
-                    <ul id="scanUsers" class="user-list"></ul>
+                    <ul id="scanUsers" class="user-list scan-user-list"></ul>
                 </div>
+            </section>
+
+            <section id="lostFollowers" class="lost-followers" aria-labelledby="lostFollowersTitle" hidden>
+                <h3 id="lostFollowersTitle" data-i18n="lost.title">Artık seni takip etmeyenler</h3>
+                <p id="lostFollowersSummary" class="scan-caption" aria-live="polite"></p>
+                <ul id="lostFollowersList" class="user-list scan-user-list"></ul>
+                <p id="lostFollowersNote" class="scan-caption" data-i18n="lost.note" hidden>Dondurulan veya silinen hesaplar ile senin çıkardığın takipçiler de burada görünebilir.</p>
+                <p id="lostFollowersStorage" class="scan-caption" data-i18n="lost.storageFull" hidden>Takipçi listen kaydedilemedi; tarayıcının depolama alanı dolmuş olabilir. Geri takip etmeyenler sonucu korundu.</p>
             </section>
 
             <section id="reviewPrompt" class="review-prompt" aria-labelledby="reviewPromptTitle" hidden>

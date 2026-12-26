@@ -49,6 +49,7 @@ function loadScanUI(stored = {}, { scope = null, messages = [] } = {}) {
         IGRadarAccountStorage: {
             get: async () => structuredClone(stored),
             set: async values => Object.assign(stored, structuredClone(values)),
+            remove: async keys => { for (const key of keys) delete stored[key]; },
             getScope: () => scope
         },
         chrome: {
@@ -60,6 +61,7 @@ function loadScanUI(stored = {}, { scope = null, messages = [] } = {}) {
                 async create(options) { messages.push(options); }
             }
         },
+        confirm: () => true,
         I18n: {
             t: (key, { count, time, date } = {}) => String(count ?? time ?? date ?? key),
             getLocale: () => 'en'
@@ -208,6 +210,38 @@ test('result rows can be protected and then returned to the candidate list', asy
     assert.equal(ui.el.scanUsers.children[0].children[2].textContent, 'scan.addWhitelist');
     assert.equal(ui.el.confirmUnfollowBtn.disabled, false);
     assert.deepEqual(messages, []);
+});
+
+test('lost followers show every comparison state and are cleared by a reset', async () => {
+    const stored = {};
+    const { ui, events } = loadScanUI(stored, { scope: 'self' });
+    events.setup();
+    await ui.loadScanResults();
+    assert.equal(ui.el.lostFollowers.hidden, true);
+
+    const show = async result => {
+        stored.igLostFollowers = result;
+        await ui.loadScanResults();
+        return ui.el.lostFollowersSummary.textContent;
+    };
+    stored.igScanSnapshot = { completedAt: Date.now(), candidates: [] };
+    assert.equal(await show(undefined), 'lost.pending');
+    assert.equal(ui.el.lostFollowers.hidden, false);
+    const until = Date.now();
+    assert.equal(await show({ since: null, until, usernames: [], baselineSaved: true }), 'lost.baseline');
+    assert.equal(await show({ since: 1, until, usernames: [], baselineSaved: true }), '0');
+    assert.equal(ui.el.lostFollowersNote.hidden, true);
+    assert.equal(await show({ since: 1, until, usernames: ['gone'], baselineSaved: false }), '1');
+    assert.equal(ui.el.lostFollowersNote.hidden, false);
+    assert.equal(ui.el.lostFollowersStorage.hidden, false);
+    assert.equal(ui.el.lostFollowersList.children[0].children[1].textContent, '@gone');
+
+    stored.igFollowerBaseline = { completedAt: 1, followers: { 1: 'one' } };
+    await ui.el.resetBtn.handlers.click();
+    assert.equal(stored.igFollowerBaseline, undefined);
+    assert.equal(stored.igLostFollowers, undefined);
+    assert.equal(ui.el.lostFollowersSummary.textContent, 'lost.pending');
+    assert.equal(ui.el.lostFollowersList.children.length, 0);
 });
 
 test('review card appears only after a complete scan and either answer ends it for good', async () => {

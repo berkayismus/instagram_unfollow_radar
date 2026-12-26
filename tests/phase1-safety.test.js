@@ -51,6 +51,7 @@ function loadAutomation({ api, storage, runtimeMessages = [] }) {
             addRunActivity: async () => {},
             getWhitelist: async () => ({}),
             saveApiDiagnostic: async () => {},
+            saveFollowerScan: async () => assert.fail('follower comparison was not expected'),
             ...storage
         },
         RateLimitError,
@@ -237,12 +238,13 @@ test('a read-only refresh resumes at the saved page and only publishes a complet
     const cursors = [];
     const statuses = [];
     const original = [{ username: 'previous' }];
+    const followerScans = [];
     let snapshot = original;
     let checkpoint = null;
     const automation = loadAutomation({
         api: RateLimitError => ({
             getCurrentUserId: () => 'self',
-            fetchFollowersPage: async () => ({ users: [{ id: 'friend' }], nextCursor: null }),
+            fetchFollowersPage: async () => ({ users: [{ id: 'friend', username: 'mutual' }], nextCursor: null }),
             fetchFollowingPage: async (_id, cursor) => {
                 cursors.push(cursor);
                 if (!cursor) return {
@@ -265,12 +267,16 @@ test('a read-only refresh resumes at the saved page and only publishes a complet
                 checkpoint = structuredClone({ ...value, updatedAt: Date.now() });
             },
             clearRunCheckpoint: async () => { checkpoint = null; },
-            saveScanSnapshot: async values => { snapshot = structuredClone(values); }
+            saveScanSnapshot: async values => { snapshot = structuredClone(values); },
+            saveFollowerScan: async (followers, userId) => {
+                followerScans.push({ followers: structuredClone(followers), userId });
+            }
         }
     });
     const status = (name, extra) => statuses.push({ name, ...extra });
     await automation.mainLoop(baseState({ scanOnly: true }), status);
     assert.equal(snapshot, original);
+    assert.deepEqual(followerScans, [], 'a paused scan must not be compared');
     assert.equal(statuses.at(-1).phase, 'following');
     assert.equal(checkpoint.followingCursor, 'next');
 
@@ -282,6 +288,42 @@ test('a read-only refresh resumes at the saved page and only publishes a complet
     ]);
     assert.equal(checkpoint, null);
     assert.equal(statuses.at(-1).name, 'completed');
+    assert.deepEqual(followerScans, [{ followers: [['friend', 'mutual']], userId: 'self' }]);
+});
+
+test('a list scan survives storage errors and skips comparing a pre-1.3.5 checkpoint', async () => {
+    const run = async (checkpoint, storage) => {
+        const statuses = [];
+        const automation = loadAutomation({
+            api: {
+                getCurrentUserId: () => 'self',
+                fetchFollowersPage: async () => ({ users: [{ id: '1', username: 'one' }], nextCursor: null }),
+                fetchFollowingPage: async () => ({ users: [{ id: '2', username: 'two' }], nextCursor: null })
+            },
+            storage: { loadState: async state => state, getRunCheckpoint: async () => checkpoint, ...storage }
+        });
+        await automation.mainLoop(baseState({ scanOnly: true }), status => statuses.push(status));
+        assert.equal(statuses.at(-1), 'completed');
+    };
+
+    let cleared = false;
+    let saved = null;
+    await run(null, {
+        clearRunCheckpoint: async () => { cleared = true; },
+        saveScanSnapshot: async values => {
+            if (!cleared) throw new Error('QUOTA_BYTES quota exceeded');
+            saved = values.length;
+        },
+        saveFollowerScan: async () => { throw new Error('QUOTA_BYTES quota exceeded'); }
+    });
+    assert.equal(saved, 1);
+
+    let compared = false;
+    await run({
+        version: 1, userId: 'self', dryRunMode: false, updatedAt: Date.now(),
+        phase: 'following', followerIds: ['1'], hasMore: true
+    }, { saveScanSnapshot: async () => {}, saveFollowerScan: async () => { compared = true; } });
+    assert.equal(compared, false);
 });
 
 test('a saved following checkpoint resumes its queue and next cursor', async () => {

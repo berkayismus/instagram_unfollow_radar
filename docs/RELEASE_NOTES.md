@@ -1,5 +1,14 @@
 # Sürüm Notları
 
+## 1.3.5
+
+- Sonuçlar sekmesi, son iki tam tarama arasında takipçi listenden çıkan hesapları tarihleriyle gösterir. İlk tam tarama başlangıç noktası olarak kaydedilir.
+- Karşılaştırma hesap kimliğiyle yapılır; kullanıcı adı değişikliği ayrılma sayılmaz. Eksik veya durdurulan taramalar karşılaştırılmaz.
+- Tamamlanan bir taramadan sonra Chrome Web Store yorum kartı görünür; iki düğmeden biri kartı o cihazda kalıcı olarak kapatır.
+- **İstatistikleri sıfırla**, karşılaştırma için kaydedilen takipçi listesini de temizler.
+
+Doğrulama: 80 otomatik test, JavaScript sözdizimi kontrolleri ve taklit Instagram yanıtlarıyla Chromium testi.
+
 ## 1.3.2
 
 - Gumroad lisans etkinleştirme ve periyodik doğrulama istekleri gerçek `product_id` kullanacak şekilde düzeltildi.

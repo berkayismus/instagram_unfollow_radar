@@ -147,6 +147,15 @@
         "unfollowCompleted": "Run complete. Refresh the list for current results.",
         "resumeSaved": "Scan progress was saved."
     },
+    "lost": {
+        "title": "No longer following you",
+        "pending": "Your next complete scan saves your follower list. The scan after that shows who is no longer on it.",
+        "baseline": "Your follower list was saved as the starting point. Your next complete scan will show who is no longer on it.",
+        "found": "Accounts that left your follower list between {from} and {to}: {count}",
+        "none": "No one left your follower list between {from} and {to}.",
+        "note": "Accounts that were deactivated or deleted, and followers you removed, can also appear here.",
+        "storageFull": "Your follower list couldn’t be saved; the browser’s storage may be full. The non-follower results were kept."
+    },
     "review": {
         "title": "Review the extension",
         "text": "Your review on the Chrome Web Store helps other people decide whether to use it.",
@@ -171,7 +180,7 @@
         "item5": "The daily limit resets every 24 hours"
     },
     "messages": {
-        "confirmReset": "All statistics will be reset. Are you sure?",
+        "confirmReset": "All statistics and the saved follower list used for comparison will be reset. Are you sure?",
         "runAlreadyActive": "Automation is already running in another Instagram tab",
         "confirmReload": "Extension not loaded yet. Would you like to reload the page?",
         "noUndoAction": "No action to undo",
