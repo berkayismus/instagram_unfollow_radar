@@ -522,7 +522,10 @@ const IGRadarUI = (function() {
         for (let i = Constants.LIMITS.CHART_DAYS - 1; i >= 0; i--) {
             const date    = new Date(Date.now() - i * 86400000);
             const dateStr = date.toISOString().split('T')[0];
-            labels.push(`${date.getDate()}/${date.getMonth() + 1}`);
+            // One label a week, counted back from today; 30 of them overlap in the popup.
+            labels.push(i % 7 ? '' : date.toLocaleDateString(
+                I18n.getLocale(), { day: 'numeric', month: 'numeric' }
+            ));
             series.push(stats.daily[dateStr] ? stats.daily[dateStr].unfollowed : 0);
         }
 

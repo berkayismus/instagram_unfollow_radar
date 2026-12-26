@@ -32,7 +32,9 @@ function loadScanUI(stored = {}, { scope = null, messages = [] } = {}) {
     });
     let now = Date.now();
     let tick;
+    const chartData = [];
     const context = vm.createContext({
+        Chartist: { Line: class { constructor(_element, data) { chartData.push(data); } } },
         Date: class extends Date { static now() { return now; } },
         setInterval: callback => { tick = callback; return 1; },
         clearInterval() {},
@@ -76,7 +78,7 @@ function loadScanUI(stored = {}, { scope = null, messages = [] } = {}) {
     const ui = vm.runInContext('IGRadarUI', context);
     ui.cacheElements();
     const events = vm.runInContext('IGRadarEvents', context);
-    return { ui, events, advance(milliseconds) { now += milliseconds; tick?.(); } };
+    return { ui, events, chartData, advance(milliseconds) { now += milliseconds; tick?.(); } };
 }
 
 test('saved preview shows and filters local results without sending a request', async () => {
@@ -210,6 +212,19 @@ test('result rows can be protected and then returned to the candidate list', asy
     assert.equal(ui.el.scanUsers.children[0].children[2].textContent, 'scan.addWhitelist');
     assert.equal(ui.el.confirmUnfollowBtn.disabled, false);
     assert.deepEqual(messages, []);
+});
+
+test('history chart shows one localized date a week and ends with today', async () => {
+    const { ui, chartData } = loadScanUI();
+    await ui.renderChart();
+    const { labels, series } = chartData.at(-1);
+    assert.equal(labels.length, 30);
+    assert.equal(series[0].length, 30);
+    assert.deepEqual(
+        Array.from(labels.keys()).filter(index => labels[index]),
+        [1, 8, 15, 22, 29]
+    );
+    assert.equal(labels[29], new Date().toLocaleDateString('en', { day: 'numeric', month: 'numeric' }));
 });
 
 test('lost followers show every comparison state and are cleared by a reset', async () => {

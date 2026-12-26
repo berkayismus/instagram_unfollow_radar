@@ -354,6 +354,8 @@ const IGRadarEvents = (function() {
         await IGRadarUI.loadScanResults();
         const watchTab = document.getElementById('watch-tab');
         if (watchTab && watchTab.classList.contains('active')) await IGRadarUI.loadWatchList();
+        const statsTab = document.getElementById('stats-tab');
+        if (statsTab && statsTab.classList.contains('active')) await IGRadarUI.renderChart();
     }
 
     // ─── WATCH LIST ───────────────────────────────────────────────────────────

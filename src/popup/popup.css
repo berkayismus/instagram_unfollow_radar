@@ -682,6 +682,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ── Stats tab ────────────────────────────── */
 .ct-chart { height: 180px; margin: 16px 0; }
+#chart .ct-label { color: var(--text-secondary); }
+#chart .ct-label.ct-horizontal { justify-content: center; transform: translateX(-50%); white-space: nowrap; }
 
 #exportCsvBtn { width: 100%; margin-top: 12px; }
 
