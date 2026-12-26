@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to See Who Doesn’t Follow You Back on Instagram</title>
+  <meta name="description" content="Find who doesn’t follow you back on Instagram in desktop Chrome. Run a free scan, review the results, and protect accounts you want to keep following.">
+  <link rel="canonical" href="https://berkayismus.github.io/instagram_unfollow_radar/instagram-non-followers/">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fffaf8;
+      --ink: #2d2030;
+      --muted: #665463;
+      --accent: #8a1559;
+      --border: #e9d8e2;
+      --wash: #f7ebf1;
+      font-family: system-ui, sans-serif;
+      line-height: 1.65;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    a { color: var(--accent); text-underline-offset: .18em; }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+    p { margin: 0 0 1rem; }
+    header, main, footer { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    header { padding-block: 1.4rem; border-bottom: 1px solid var(--border); }
+    .brand { font-weight: 750; color: var(--ink); text-decoration: none; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(1.5rem, 5vw, 4.5rem);
+      padding-block: clamp(2.75rem, 7vw, 5.75rem);
+    }
+    h1, h2 { font-family: Georgia, serif; line-height: 1.09; margin: 0 0 1rem; }
+    h1 { font-size: clamp(2.6rem, 5.5vw, 4.75rem); letter-spacing: -.05em; }
+    h2 { font-size: clamp(1.85rem, 4vw, 2.55rem); letter-spacing: -.035em; }
+    .lede { color: var(--muted); font-size: 1.16rem; max-width: 43ch; }
+    .button {
+      display: inline-block;
+      background: var(--accent);
+      border-radius: .65rem;
+      color: white;
+      padding: .66rem 1.2rem;
+      font-weight: 730;
+      text-decoration: none;
+    }
+    .button:hover { background: #671142; }
+    .platform { color: var(--muted); font-size: .875rem; margin: .5rem 0 0; }
+    figure { margin: 0; }
+    figure img { display: block; width: 100%; height: auto; border-radius: 1rem; }
+    figcaption { color: var(--muted); font-size: .875rem; margin-top: .75rem; }
+    .reading { max-width: 46rem; margin-inline: auto; }
+    .reading section { margin-bottom: 3.1rem; }
+    ol { padding-inline-start: 1.55rem; }
+    li { padding-inline-start: .35rem; margin-bottom: 1rem; }
+    li::marker { color: var(--accent); font-weight: 750; }
+    .note { padding: 1.1rem 1.35rem; border-radius: .8rem; background: var(--wash); }
+    .note p:last-child { margin-bottom: 0; }
+    dl { margin: 0; }
+    dt { font-weight: 750; margin-top: 1.25rem; }
+    dd { margin: .25rem 0 0; color: var(--muted); }
+    footer { padding-block: 1.5rem 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .875rem; }
+    @media (max-width: 750px) {
+      header, main, footer { width: calc(100% - 36px); }
+      .hero { grid-template-columns: minmax(0, 1fr); }
+      figure { max-width: 34rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://github.com/berkayismus/instagram_unfollow_radar">Instagram Unfollow Radar</a>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <h1>How to see who doesn’t follow you back on Instagram</h1>
+        <p class="lede">Compare your followers and following lists in desktop Chrome. See the accounts you follow that don’t follow you back, then choose which ones to keep following.</p>
+        <a class="button" href="https://chromewebstore.google.com/detail/instagram-unfollow-radar/ncadolhpnfdjcbpageifkhjakmlncoab?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=instagram_non_followers_guide">Add to Chrome</a>
+        <p class="platform">Free to scan · Desktop Chrome</p>
+      </div>
+      <figure>
+        <img src="scan-results.png" width="570" height="484" alt="Instagram Unfollow Radar Results tab showing two unfollow candidates and one whitelisted account.">
+        <figcaption>Results from the demo, shown with sample accounts.</figcaption>
+      </figure>
+    </div>
+    <div class="reading">
+      <section aria-labelledby="steps">
+        <h2 id="steps">Run your first scan</h2>
+        <ol>
+          <li><strong>Install Instagram Unfollow Radar.</strong> Select <strong>Add to Chrome</strong> on the Chrome Web Store listing and confirm the installation.</li>
+          <li><strong>Open Instagram in desktop Chrome.</strong> Sign in at <a href="https://www.instagram.com/">instagram.com</a>, then open Instagram Unfollow Radar from Chrome’s Extensions menu while the Instagram tab is active.</li>
+          <li><strong>Select Scan lists.</strong> The extension reads your followers and following lists. When the scan finishes, <strong>Results</strong> shows the accounts you follow that don’t follow you back. Your follow status stays the same during the scan.</li>
+          <li><strong>Keep the accounts you care about.</strong> Select <strong>Add to whitelist</strong> next to an account to protect it from automatic unfollowing. To continue with unfollowing, open <strong>Automatic unfollowing</strong> and review the confirmation.</li>
+        </ol>
+        <div class="note">
+          <p><strong>If a scan pauses:</strong> Instagram can temporarily limit requests. The extension saves progress. When the wait ends, return to the same Instagram account and select <strong>Resume scan</strong>.</p>
+        </div>
+      </section>
+      <section aria-labelledby="questions">
+        <h2 id="questions">Common questions</h2>
+        <dl>
+          <dt>Is the scan free?</dt>
+          <dd>Yes. The free plan lets you scan and review the results. Its limit of 10 unfollow actions per 24 hours applies to unfollowing.</dd>
+          <dt>Can I see who recently unfollowed me?</dt>
+          <dd>The results compare your current followers and following lists. They show who doesn’t follow you back at the time of the scan. They don’t show when someone stopped following you.</dd>
+          <dt>Where are my results stored?</dt>
+          <dd>The extension uses the Instagram session already open in Chrome. List comparison happens in your browser and the last completed scan is stored on your device. Read the <a href="https://github.com/berkayismus/instagram_unfollow_radar/blob/main/docs/PRIVACY_POLICY.md">extension privacy policy</a> for details.</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+  <footer>Instagram Unfollow Radar is an independent extension and is not affiliated with Instagram or Meta.</footer>
+</body>
+</html>
