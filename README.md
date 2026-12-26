@@ -2,6 +2,10 @@
 
 Instagram’da oturumunuz açıkken takipçi ve takip edilen listelerini karşılaştıran Chrome uzantısıdır. Geri takip etmeyen hesapları filtrelere göre belirler ve rastgele gecikmelerle otomatik olarak takipten çıkarabilir.
 
+[**Add to Chrome – Ücretsiz kur**](https://chromewebstore.google.com/detail/instagram-unfollow-radar/ncadolhpnfdjcbpageifkhjakmlncoab?utm_source=github&utm_medium=referral&utm_campaign=readme_install)
+
+![Instagram Unfollow Radar sonuç ekranı. Geri takip etmeyen hesaplar ve koruma listesine eklenen hesaplar görünüyor.](work/chrome-store-screenshots/01-results.png)
+
 > Bu proje Instagram’ın belgelenmemiş web API’lerini kullanır. Instagram değişiklikleri işlevleri bozabilir; yoğun kullanım hesap kısıtlamasına yol açabilir.
 
 ## Planlar
@@ -35,7 +39,7 @@ Lisans durumu 12 saatte bir doğrulanır; geçici ağ kesintilerinde en fazla 72
 
 Otomasyon günlük kotaya ulaşana, açıkça durdurulana veya güvenlik koşullarından biri tetiklenene kadar ek onay istemeden devam eder.
 
-## Kurulum
+## Geliştirici kurulumu
 
 1. Depoyu indirin.
 2. Chrome’da `chrome://extensions` sayfasını açın.
@@ -87,3 +91,5 @@ Belgeler:
 ## English
 
 Instagram Unfollow Radar is a Chrome extension that compares your followers and following lists, applies local filters, and can automatically unfollow non-followers with randomized delays. Data processing stays in the browser; Premium activation contacts Gumroad. See the documents above for implementation and privacy details.
+
+[How to see who doesn’t follow you back on Instagram](https://berkayismus.github.io/instagram_unfollow_radar/instagram-non-followers/)

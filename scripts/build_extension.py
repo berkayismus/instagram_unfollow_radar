@@ -17,6 +17,7 @@ RELEASE_PATHS = (
     Path("manifest.json"),
     Path("src"),
     Path("assets/icons"),
+    Path("_locales"),
     Path("locales"),
     Path("vendor"),
 )

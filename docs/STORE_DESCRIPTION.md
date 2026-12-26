@@ -1,33 +1,75 @@
 # Chrome Web Store Metni
 
-Bu dosya mağaza formuna kopyalanacak kısa metinleri içerir. Teknik dokümantasyon değildir.
+Uzun açıklamaları ilgili dilin mağaza formuna kopyalayın ve sonuç görselini **Localized screenshots** alanına yükleyin. Kısa açıklamalar ZIP içindeki `_locales` dosyalarından gelir.
 
 ## Türkçe
 
 ### Kısa açıklama
 
-Instagram’da geri takip etmeyenleri bulun; filtreler, dry-run, undo ve güvenli gecikmelerle yönetin.
+Instagram’da sizi geri takip etmeyenleri görün. Sonuçları inceleyin, hesapları koruyun ve onayla takipten çıkın.
 
 ### Açıklama
 
-Instagram Unfollow Radar, tarayıcıdaki mevcut Instagram oturumunuzu kullanarak takipçi ve takip edilen listelerini karşılaştırır. Geri takip etmeyen hesapları belirler ve isterseniz otomatik olarak takipten çıkarır.
+Instagram’da sizi kim geri takip etmiyor? Instagram Unfollow Radar, masaüstü Chrome’da takipçi ve takip edilen listelerinizi karşılaştırır. Sonuçları inceleyebilir, takip etmeye devam etmek istediğiniz hesapları koruyabilir ve dilediğinizde takipten çıkma işlemini onaylayabilirsiniz.
 
-Öne çıkanlar:
+1. Chrome’da Instagram’a giriş yapın ve uzantıyı açın.
+2. **Listeyi tara** düğmesine basın. Tarama ücretsizdir ve takip durumunuzu değiştirmez.
+3. **Sonuçlar** sekmesinde listeyi inceleyin ve korumak istediğiniz hesapları koruma listesine ekleyin. Otomatik takipten çıkma, işlemi onayladığınızda başlar.
 
-- Whitelist ve anahtar kelime filtreleri
-- Gerçek işlem yapmayan dry-run modu
-- İşlemler arasında 5–10 saniye rastgele gecikme
-- Son 10 işlem için undo
-- Popup yeniden açıldığında çalışma durumu ve işlenen kullanıcıları geri yükleme
-- 30 günlük istatistik
-- Türkçe, İngilizce, Almanca ve Brezilya Portekizcesi arayüz
-- Ücretsiz planda 10, Premium’da 500 işlem/24 saat
-- İzleme listesi: ücretsiz 1, Premium 10 hesap
-- Premium CSV dışa aktarımı
+- Son tamamlanan taramayı yeniden açın ve anahtar kelime filtrelerini uygulayın.
+- İşlem geçmişini inceleyin, son 10 işlemi geri alın ve izleme listesindeki hesapların yeni takiplerini kontrol edin.
+- Ücretsiz plan, 24 saatte 10 takipten çıkma işlemi ve bir izlenen hesap içerir. Premium, bu sınırları 500 işlem ve 10 izlenen hesaba çıkarır ve CSV dışa aktarımı sunar.
+- Arayüz dilleri Türkçe, İngilizce, Almanca ve Brezilya Portekizcesidir.
 
-Güvenlik için eksik takipçi listesinde işlem yapılmaz, aynı anda tek sekme çalışır ve aktif Instagram hesabı değişirse otomasyon durur. Ana unfollow/refollow endpoint’i HTTP 200 ile HTML döndürürse ilişki durumu doğrulanır; yalnızca gerekirse web fallback kullanılır ve sonuç tekrar kontrol edilir.
+Uzantı, Chrome’daki mevcut Instagram oturumunuzu kullanır. Liste karşılaştırması tarayıcınızda yapılır. Sonuçlar ve ayarlar cihazınızda saklanır. İsteğe bağlı Premium lisansı Gumroad üzerinden doğrulanır. Instagram istekleri geçici olarak sınırlayabilir. Bu durumda tarama duraklar ve ilerleme kaydedilir. Instagram Unfollow Radar bağımsız bir uzantıdır ve Instagram veya Meta ile bağlantılı değildir.
 
-Instagram verileri geliştirici sunucusuna gönderilmez. Premium lisans etkinleştirme işlemi Gumroad API’siyle yapılır. Bu uzantı Instagram veya Meta ile bağlantılı değildir.
+[Türkçe sonuç ekranı](../work/chrome-store-screenshots/tr/01-results.png)
+
+## Deutsch
+
+### Kurzbeschreibung
+
+Sieh, wer dir auf Instagram nicht zurückfolgt. Prüfe die Liste, schütze Konten und bestätige das Entfolgen.
+
+### Beschreibung
+
+Wer folgt dir auf Instagram nicht zurück? Instagram Unfollow Radar vergleicht in Chrome auf dem Desktop deine Follower mit den Konten, denen du folgst. Prüfe die Ergebnisse, schütze Konten, denen du weiter folgen möchtest, und entscheide selbst, wann du Konten entfolgst.
+
+1. Melde dich in Chrome bei Instagram an und öffne die Erweiterung.
+2. Wähle **Listen prüfen**. Der Scan ist kostenlos und ändert nichts daran, wem du folgst.
+3. Prüfe die Liste unter **Ergebnisse** und füge Konten hinzu, die du schützen möchtest. Das automatische Entfolgen beginnt erst nach deiner Bestätigung.
+
+- Öffne das letzte abgeschlossene Scan-Ergebnis erneut und wende Stichwortfilter an.
+- Sieh dir den Verlauf an, mache bis zu zehn der letzten Aktionen rückgängig und prüfe, welchen Konten die Personen auf deiner Beobachtungsliste neu folgen.
+- Die kostenlose Version umfasst bis zu zehn Entfolgungen pro 24 Stunden und ein Konto auf der Beobachtungsliste. Premium erhöht diese Grenzen auf 500 Entfolgungen und zehn beobachtete Konten und bietet einen CSV-Export.
+- Die Oberfläche ist auf Deutsch, Englisch, Türkisch und brasilianischem Portugiesisch verfügbar.
+
+Die Erweiterung nutzt deine bestehende Instagram-Sitzung in Chrome. Der Vergleich erfolgt im Browser. Ergebnisse und Einstellungen bleiben auf deinem Gerät. Die optionale Premium-Lizenz wird über Gumroad geprüft. Instagram kann Anfragen vorübergehend begrenzen. In diesem Fall pausiert die Erweiterung den Scan und speichert den Fortschritt. Instagram Unfollow Radar ist eine unabhängige Erweiterung und steht in keiner Verbindung zu Instagram oder Meta.
+
+[Deutscher Ergebnis-Screenshot](../work/chrome-store-screenshots/de/01-results.png)
+
+## Português (Brasil)
+
+### Descrição curta
+
+Veja quem não te segue de volta no Instagram. Confira os resultados, proteja contas e deixe de seguir após confirmar.
+
+### Descrição
+
+Quem não te segue de volta no Instagram? O Instagram Unfollow Radar compara seus seguidores com as contas que você segue no Chrome para computador. Confira os resultados, proteja as contas que quer continuar seguindo e escolha quando deixar de seguir outras contas.
+
+1. Entre no Instagram pelo Chrome e abra a extensão.
+2. Selecione **Analisar listas**. A verificação é gratuita e mantém intacta a lista de contas que você segue.
+3. Confira a aba **Resultados** e adicione à lista de proteção as contas que você quer continuar seguindo. A ação automática de deixar de seguir só começa depois da sua confirmação.
+
+- Reabra o resultado da última verificação concluída e aplique filtros de palavras-chave.
+- Confira seu histórico, desfaça até dez ações recentes e veja quais perfis as contas da lista de monitoramento começaram a seguir.
+- O plano gratuito inclui até dez ações de deixar de seguir a cada 24 horas e uma conta monitorada. O Premium aumenta esses limites para 500 ações e dez contas monitoradas, além de incluir exportação em CSV.
+- A interface está disponível em português do Brasil, inglês, turco e alemão.
+
+A extensão usa a sessão do Instagram já aberta no Chrome. A comparação é feita no navegador, e os resultados e as configurações ficam no seu dispositivo. A licença Premium opcional é verificada pelo Gumroad. O Instagram pode limitar temporariamente as solicitações. Nesse caso, a extensão pausa a verificação e salva o progresso. O Instagram Unfollow Radar é uma extensão independente e não tem vínculo com o Instagram nem com a Meta.
+
+[Captura de tela dos resultados em português](../work/chrome-store-screenshots/pt-BR/01-results.png)
 
 ## English
 

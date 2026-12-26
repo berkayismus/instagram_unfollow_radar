@@ -10,6 +10,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const languages = ['tr', 'en', 'de', 'pt-BR'];
 const localeFiles = languages.map(language => `locales/${language}.json`);
+const chromeLocaleFiles = languages.map(language => `_locales/${language.replace('-', '_')}/messages.json`);
 
 function flatten(value, prefix = '', output = {}) {
     for (const [key, item] of Object.entries(value)) {
@@ -29,6 +30,19 @@ test('package and manifest versions stay aligned', () => {
 
     assert.equal(packageJson.version, manifest.version);
     assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+});
+
+test('Chrome Web Store descriptions resolve in all supported locales', () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+    assert.equal(manifest.default_locale, 'en');
+    const [, messageKey] = manifest.description.match(/^__MSG_(\w+)__$/);
+
+    for (const localeFile of chromeLocaleFiles) {
+        const messages = JSON.parse(fs.readFileSync(path.join(root, localeFile), 'utf8'));
+        const description = messages[messageKey]?.message;
+        assert.ok(description?.trim(), `Missing description in ${localeFile}`);
+        assert.ok(description.length <= 132, `Description exceeds 132 characters in ${localeFile}`);
+    }
 });
 
 test('documented permissions and product limits match the shipped configuration', () => {
@@ -190,11 +204,12 @@ test('release ZIP output is deterministic', t => {
         manifest.action.default_popup,
         manifest.background.service_worker,
         ...manifest.content_scripts.flatMap(scriptEntry => scriptEntry.js),
-        ...localeFiles
+        ...localeFiles,
+        ...chromeLocaleFiles
     ];
     required.forEach(file => assert.equal(archived.has(file), true, `ZIP is missing ${file}`));
     for (const file of archived) {
-        assert.doesNotMatch(file, /^(tests|docs|scripts|dist)\//);
+        assert.doesNotMatch(file, /^(tests|docs|scripts|dist|work)\//);
         assert.doesNotMatch(file, /(^|\/)\./);
     }
 });
