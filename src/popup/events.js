@@ -637,6 +637,9 @@ const IGRadarEvents = (function() {
         });
         IGRadarUI.el.deactivateLicenseBtn.addEventListener('click', handleDeactivateLicense);
 
+        if (IGRadarUI.el.limitUpgradeHint) {
+            IGRadarUI.el.limitUpgradeHint.addEventListener('click', () => IGRadarUI.switchTab('premium'));
+        }
         if (IGRadarUI.el.exportCsvLock) {
             IGRadarUI.el.exportCsvLock.addEventListener('click', () => IGRadarUI.switchTab('premium'));
         }

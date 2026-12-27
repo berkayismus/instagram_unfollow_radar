@@ -7,13 +7,23 @@ const IGRadarGumroadLicense = (function() {
 
     const SK = Constants.STORAGE_KEYS;
 
+    /**
+     * Gumroad's subscription timestamps mark when access ends, not when the
+     * change was requested, so a cancelled member keeps the period they paid for.
+     */
+    function hasPassed(timestamp) {
+        if (!timestamp) return false;
+        const endsAt = Date.parse(timestamp);
+        return Number.isNaN(endsAt) || endsAt <= Date.now();
+    }
+
     function endedReason(purchase) {
         if (purchase.refunded === true) return 'refunded';
         if (purchase.disputed === true) return 'disputed';
         if (purchase.chargebacked === true) return 'chargebacked';
-        if (purchase.subscription_ended_at) return 'subscription_ended';
-        if (purchase.subscription_cancelled_at) return 'subscription_cancelled';
-        if (purchase.subscription_failed_at) return 'subscription_failed';
+        if (hasPassed(purchase.subscription_ended_at)) return 'subscription_ended';
+        if (hasPassed(purchase.subscription_cancelled_at)) return 'subscription_cancelled';
+        if (hasPassed(purchase.subscription_failed_at)) return 'subscription_failed';
         return null;
     }
 

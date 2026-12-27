@@ -27,7 +27,7 @@ function loadLicenseService({ initial = {}, fetchImpl, now = 1000000 }) {
                 OFFLINE_GRACE_PERIOD: 72 * 60 * 60 * 1000
             }
         },
-        Date: { now: () => now },
+        Date: { now: () => now, parse: Date.parse },
         URLSearchParams,
         fetch: fetchImpl,
         chrome: {
@@ -83,7 +83,10 @@ for (const operation of ['activate', 'revalidate']) {
 }
 
 test('refunds, disputes, chargebacks, and ended subscriptions revoke Premium', () => {
-    const { service } = loadLicenseService({ fetchImpl: async () => response({}) });
+    const { service } = loadLicenseService({
+        now: Date.parse('2026-09-01T00:00:00Z'),
+        fetchImpl: async () => response({})
+    });
     const fields = [
         'refunded',
         'disputed',
@@ -98,6 +101,25 @@ test('refunds, disputes, chargebacks, and ended subscriptions revoke Premium', (
         const result = service.evaluateResponse({ success: true, purchase: { [field]: value } });
         assert.equal(result.valid, false, field);
     }
+});
+
+test('a cancelled subscription keeps Premium until the paid period ends', async () => {
+    const endsAt = '2027-06-01T00:00:00Z';
+    const run = now => loadLicenseService({
+        now,
+        initial: { [SK.IS_PREMIUM]: true, [SK.LICENSE_KEY]: 'yearly-key' },
+        fetchImpl: async () => response({
+            success: true,
+            purchase: { subscription_cancelled_at: endsAt }
+        })
+    }).service.revalidate({ force: true });
+
+    const before = await run(Date.parse(endsAt) - 1);
+    const after = await run(Date.parse(endsAt));
+
+    assert.equal(before.isPremium, true);
+    assert.equal(after.isPremium, false);
+    assert.equal(after.reason, 'subscription_cancelled');
 });
 
 test('successful activation stores a fresh validation window', async () => {

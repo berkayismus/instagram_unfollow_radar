@@ -116,9 +116,9 @@
                         aria-live="assertive">
                         <p><strong>✋ <span data-i18n="alerts.dailyLimitReached">24 Hour Limit Reached</span></strong></p>
                         <p id="limitReachedDesc" data-i18n="alerts.dailyLimitDesc">You have reached your daily unfollow limit. Please wait 24 hours for a new session.</p>
-                        <p id="limitUpgradeHint" class="upgrade-hint" style="display: none;">
-                            ⭐ <span data-i18n="alerts.upgradeHint">Upgrade to Premium for 500 unfollows/day</span>
-                        </p>
+                        <button id="limitUpgradeHint" class="upgrade-hint" type="button" style="display: none;">
+                            ⭐ <span data-i18n="alerts.upgradeHint">Raise the limit with Premium</span>
+                        </button>
                     </div>
                     <section id="unfollowConfirmation" class="unfollow-confirmation"
                         aria-labelledby="unfollowConfirmationTitle" hidden>
@@ -299,9 +299,11 @@
 
                 <!-- Buy on Gumroad CTA (shown when free) -->
                 <div id="buyWrapper">
+                    <p class="plan-price"><strong data-i18n="premium.priceYearly">$19.99/year (about $1.67/month)</strong>
+                        <span data-i18n="premium.priceMonthly">or $4.99/month. Taxes may apply.</span></p>
                     <a id="buyOnGumroadBtn" class="btn btn-primary btn-gumroad" href="#" target="_blank"
                         rel="noopener noreferrer">
-                        ⭐ <span data-i18n="premium.buyBtn">Buy on Gumroad — $1/mo</span>
+                        ⭐ <span data-i18n="premium.buyBtn">Get Premium on Gumroad</span>
                     </a>
                     <p class="buy-hint" data-i18n="premium.buyHint">After purchase, enter the license key from your confirmation email below</p>
                 </div>
@@ -326,7 +328,7 @@
                     <p class="subscription-manage-note">
                         <a id="manageSubscriptionLink" href="#" target="_blank" rel="noopener noreferrer"
                             data-i18n="premium.manageSubscriptionLink">Manage Subscription</a>
-                        <span data-i18n="premium.manageSubscriptionHint"> on Gumroad to cancel your monthly billing.</span>
+                        <span data-i18n="premium.manageSubscriptionHint"> on Gumroad. If you cancel, Premium stays active until the end of the period you paid for.</span>
                     </p>
                 </div>
 

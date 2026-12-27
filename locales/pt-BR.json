@@ -42,7 +42,7 @@
         "rateLimitDesc": "O Instagram limitou as solicitações. Aguarde um pouco.",
         "dailyLimitReached": "Limite de 24 horas atingido",
         "dailyLimitDesc": "Você atingiu o limite diário de contas que pode deixar de seguir. Aguarde 24 horas para iniciar uma nova sessão.",
-        "upgradeHint": "Com o Premium, deixe de seguir até 500 contas por dia"
+        "upgradeHint": "Aumente o limite com o Premium"
     },
     "buttons": {
         "start": "Começar a deixar de seguir",
@@ -213,10 +213,12 @@
         "featureExportCsv": "Exportação CSV",
         "featureSupport": "Suporte prioritário",
         "exportLockHint": "🔒 A exportação CSV está disponível no Premium",
-        "buyBtn": "Comprar no Gumroad por US$ 1/mês",
+        "priceYearly": "US$ 19,99/ano (cerca de US$ 1,67/mês)",
+        "priceMonthly": "ou US$ 4,99/mês. Pode haver impostos.",
+        "buyBtn": "Obter o Premium no Gumroad",
         "buyHint": "Após a compra, insira abaixo a chave de licença enviada no e-mail de confirmação",
         "manageSubscriptionLink": "Gerencie sua assinatura",
-        "manageSubscriptionHint": " no Gumroad para cancelar a cobrança mensal.",
+        "manageSubscriptionHint": " no Gumroad. Se você cancelar, o Premium continua ativo até o fim do período pago.",
         "successMessage": "Premium ativado! Agora você pode deixar de seguir até 500 contas por dia.",
         "errorInvalid": "Chave de licença inválida. Confira a chave e tente novamente.",
         "errorNetwork": "Não foi possível verificar a licença. Confira sua conexão com a internet."

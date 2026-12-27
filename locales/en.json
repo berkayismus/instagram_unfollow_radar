@@ -42,7 +42,7 @@
         "rateLimitDesc": "Instagram has rate-limited you. Please wait.",
         "dailyLimitReached": "24 Hour Limit Reached",
         "dailyLimitDesc": "You have reached your daily unfollow limit. Please wait 24 hours for a new session.",
-        "upgradeHint": "Upgrade to Premium for 500 unfollows/day"
+        "upgradeHint": "Raise the limit with Premium"
     },
     "buttons": {
         "start": "Start unfollowing",
@@ -213,10 +213,12 @@
         "featureExportCsv": "CSV Export",
         "featureSupport": "Priority Support",
         "exportLockHint": "🔒 CSV export is a Premium feature — Upgrade to unlock",
-        "buyBtn": "Buy on Gumroad — $1/mo",
+        "priceYearly": "$19.99/year (about $1.67/month)",
+        "priceMonthly": "or $4.99/month. Taxes may apply.",
+        "buyBtn": "Get Premium on Gumroad",
         "buyHint": "After purchase, enter the license key from your confirmation email below",
         "manageSubscriptionLink": "Manage Subscription",
-        "manageSubscriptionHint": " on Gumroad to cancel your monthly billing.",
+        "manageSubscriptionHint": " on Gumroad. If you cancel, Premium stays active until the end of the period you paid for.",
         "successMessage": "Premium activated! You can now unfollow up to 500 users per day.",
         "errorInvalid": "Invalid license key. Please double-check and try again.",
         "errorNetwork": "Verification failed — please check your internet connection."

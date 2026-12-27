@@ -42,7 +42,7 @@
         "rateLimitDesc": "Instagram tarafından hız sınırına takıldınız. Lütfen bekleyin.",
         "dailyLimitReached": "24 Saatlik Limit Doldu",
         "dailyLimitDesc": "Günlük limitinizi doldurdunuz. Yeni oturum için 24 saat beklemeniz gerekiyor.",
-        "upgradeHint": "Daha fazlası için Premium'a geçin — 500 kişi/gün"
+        "upgradeHint": "Limiti Premium ile yükselt"
     },
     "buttons": {
         "start": "Takipten çıkmayı başlat",
@@ -213,10 +213,12 @@
         "featureExportCsv": "CSV Dışa Aktarma",
         "featureSupport": "Öncelikli Destek",
         "exportLockHint": "🔒 CSV indirme Premium özelliğidir — Premium'a geç",
-        "buyBtn": "Gumroad'dan Satın Al — $1/ay",
+        "priceYearly": "Yıllık 19,99 $ (ayda yaklaşık 1,67 $)",
+        "priceMonthly": "veya aylık 4,99 $. Vergi eklenebilir.",
+        "buyBtn": "Gumroad’dan Premium al",
         "buyHint": "Satın aldıktan sonra e-posta ile gelen lisans anahtarını aşağıya girin",
         "manageSubscriptionLink": "Aboneliği Yönet",
-        "manageSubscriptionHint": " linkiyle Gumroad aboneliğini iptal edebilirsiniz.",
+        "manageSubscriptionHint": " (Gumroad). İptal edersen Premium, ödediğin dönemin sonuna kadar açık kalır.",
         "successMessage": "Premium aktif! Artık günlük 500 takipten çıkarabilirsiniz.",
         "errorInvalid": "Geçersiz lisans anahtarı. Lütfen kontrol edip tekrar deneyin.",
         "errorNetwork": "Doğrulama başarısız — internet bağlantınızı kontrol edin."

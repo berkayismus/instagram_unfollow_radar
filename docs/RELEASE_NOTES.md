@@ -1,5 +1,13 @@
 # Sürüm Notları
 
+## 1.3.6
+
+- Aboneliğini iptal eden kullanıcılar, ödedikleri dönemin sonuna kadar Premium’u kullanmaya devam eder.
+- 24 saatlik limit dolduğunda çıkan Premium satırı artık Premium sekmesini açar.
+- Premium sekmesi yıllık (19,99 USD) ve aylık (4,99 USD) fiyatı altı dilde gösterir.
+
+Doğrulama: 85 otomatik test ve JavaScript sözdizimi kontrolleri.
+
 ## 1.3.5
 
 - Uzantının yeni adı **Unfollow Radar: Unfollowers for Instagram**. Mağaza adı altı dilde yerelleştirildi; popup’ta kısa ad **Unfollow Radar** görünür.

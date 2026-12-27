@@ -42,7 +42,7 @@
         "rateLimitDesc": "Instagram hat Sie wegen zu vieler Anfragen begrenzt. Bitte warten.",
         "dailyLimitReached": "24-Stunden-Limit erreicht",
         "dailyLimitDesc": "Sie haben Ihr tägliches Entfolge-Limit erreicht. Bitte warten Sie 24 Stunden auf eine neue Sitzung.",
-        "upgradeHint": "Für mehr Entfolgungen auf Premium upgraden — 500/Tag"
+        "upgradeHint": "Limit mit Premium erhöhen"
     },
     "buttons": {
         "start": "Entfolgen starten",
@@ -213,10 +213,12 @@
         "featureExportCsv": "CSV-Export",
         "featureSupport": "Prioritäts-Support",
         "exportLockHint": "🔒 CSV-Export ist eine Premium-Funktion — Upgrade erforderlich",
-        "buyBtn": "Bei Gumroad kaufen — 1 $/Monat",
+        "priceYearly": "19,99 $/Jahr (etwa 1,67 $/Monat)",
+        "priceMonthly": "oder 4,99 $/Monat. Gegebenenfalls zzgl. Steuern.",
+        "buyBtn": "Premium bei Gumroad holen",
         "buyHint": "Nach dem Kauf den Lizenzschlüssel aus der Bestätigungs-E-Mail unten eingeben",
         "manageSubscriptionLink": "Abo verwalten",
-        "manageSubscriptionHint": " bei Gumroad, um die monatliche Zahlung zu kündigen.",
+        "manageSubscriptionHint": " bei Gumroad. Nach einer Kündigung bleibt Premium bis zum Ende des bezahlten Zeitraums aktiv.",
         "successMessage": "Premium aktiviert! Sie können jetzt bis zu 500 Benutzer pro Tag entfolgen.",
         "errorInvalid": "Ungültiger Lizenzschlüssel. Bitte überprüfen Sie ihn und versuchen Sie es erneut.",
         "errorNetwork": "Überprüfung fehlgeschlagen — bitte Internetverbindung prüfen."
